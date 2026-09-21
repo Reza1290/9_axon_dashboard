@@ -18,3 +18,9 @@ Do not use emojis, emoticons, or non-ASCII characters in commit messages.
 - Do not include noisy inline comments (such as sequential numbering `// 1.`, delimiters `// ===`, or redundant comments).
 - Do not use emojis, emoticons, or non-ASCII characters anywhere in source code, logs, or comments.
 - Maintain strict TypeScript typing with zero `any`.
+
+## Unit Testing Standards
+- All domain entities, use cases, validation schemas, and core utilities must be covered by automated unit tests.
+- Unit tests must execute in complete isolation without external network or database dependencies (use test doubles/mocks for repository interfaces).
+- Test file naming convention: `*.test.ts` or `*.spec.ts`.
+- All tests must pass cleanly (`npm test`) before creating commits or Pull Requests.

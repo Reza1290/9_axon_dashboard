@@ -131,3 +131,27 @@ Valid examples:
 - `main`: Production-ready branch. Protected from direct pushes.
 - Feature branches: Created from `main` using the naming pattern `feat/<feature-name>` or `fix/<issue-name>`.
 - All changes must pass automated linting, type checks, and security gates before merging.
+
+---
+
+## 7. Automated Testing Standards
+
+Unit testing is an integral quality and security gate in the DevSecOps pipeline (Shift-Left validation).
+
+### 7.1 Scope of Unit Testing
+- **Backend**:
+  - Domain entities and business invariant validation.
+  - Application use cases (orchestration and business rules).
+  - Validation schemas (Zod input constraints and edge cases).
+  - Core middleware and utility logic (error formatting, request loggers).
+- **Frontend**:
+  - Utility functions and formatting helpers (`cn`, currency, dates).
+  - Data transformation and mapping logic.
+  - Custom domain hooks and isolated component rendering.
+
+### 7.2 Test Characteristics
+- **Fast and Isolated**: Unit tests must run locally and in CI within seconds.
+- **Zero Infrastructure Dependencies**: Tests must not rely on live databases or external network endpoints. Use test doubles (mocks, fakes, or stubs) for repository interfaces.
+- **Naming and Location**: Test files must be named `*.test.ts` or `*.spec.ts` located adjacent to the source file under test.
+- **Deterministic**: Tests must produce identical results regardless of execution order or host environment.
+- **Command**: Every package must expose an `npm test` script that executes all unit tests and exits with non-zero on failure.
