@@ -24,3 +24,8 @@ Do not use emojis, emoticons, or non-ASCII characters in commit messages.
 - Unit tests must execute in complete isolation without external network or database dependencies (use test doubles/mocks for repository interfaces).
 - Test file naming convention: `*.test.ts` or `*.spec.ts`.
 - All tests must pass cleanly (`npm test`) before creating commits or Pull Requests.
+
+## Container & Supply Chain Security Standards
+- Never use the `:latest` tag in any Dockerfile, docker-compose, or deployment manifest.
+- All container images must be pinned to explicit, immutable semantic versions or content digest hashes.
+- All containers must run as unprivileged non-root users.

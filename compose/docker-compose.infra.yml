@@ -1,0 +1,31 @@
+networks:
+  axon-network:
+    name: axon-network
+    driver: bridge
+
+volumes:
+  mysql_data:
+    name: axon_mysql_data
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: axon-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+      MYSQL_DATABASE: ${DB_NAME:-classicmodels}
+      MYSQL_USER: ${DB_USER:-axon_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-axon_secret_password}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - axon-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

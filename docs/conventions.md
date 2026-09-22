@@ -88,7 +88,8 @@ The frontend is built on Next.js App Router using a feature-driven structure.
    - Raw SQL string concatenation is strictly prohibited to eliminate SQL injection vulnerabilities.
    - All database operations must use parameterized queries or type-safe query builders.
 
-3. **Container Security**:
+3. **Container Security & Image Tagging**:
+   - Never use the `:latest` tag in any Dockerfile, docker-compose manifest, or deployment pipeline. All images must be pinned to explicit, immutable semantic versions or digest hashes to guarantee supply chain integrity and build reproducibility.
    - Containers must run as unprivileged, non-root users.
    - Use multi-stage Docker builds to minimize attack surface and image size.
    - Container images must pass vulnerability scanning without Critical or High severity findings.
