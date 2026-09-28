@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cn, formatCurrency } from "./utils";
+import { cn, formatCurrency, formatNumber } from "./utils";
 
 describe("utils", () => {
   describe("cn", () => {
@@ -28,6 +28,16 @@ describe("utils", () => {
     it("should format zero correctly", () => {
       const result = formatCurrency(0);
       expect(result).toBe("$0.00");
+    });
+  });
+
+  describe("formatNumber", () => {
+    it("should format integers without decimals", () => {
+      expect(formatNumber(326)).toBe("326");
+    });
+
+    it("should add thousands separators", () => {
+      expect(formatNumber(1234567)).toBe("1,234,567");
     });
   });
 });
