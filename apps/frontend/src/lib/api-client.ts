@@ -1,33 +1,52 @@
 import { ApiResponse } from "../types/api";
 
-const API_BASE_URL =
+export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api/v1";
+
+const buildUrl = (endpoint: string): string =>
+  `${API_BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
 
 export async function apiClient<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
-  const url = `${API_BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
-
-  const headers: HeadersInit = {
-    "Content-Type": "application/json",
-    ...options.headers,
-  };
+  const headers = new Headers(options.headers);
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
 
   try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    });
+    const response = await fetch(buildUrl(endpoint), { ...options, headers });
+    const payload = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
-    const data = await response.json();
-    return data as ApiResponse<T>;
+    if (!response.ok) {
+      return {
+        success: false,
+        error: payload?.error ?? {
+          code: `HTTP_${response.status}`,
+          message: response.statusText || "Request failed",
+        },
+      };
+    }
+
+    if (payload === null) {
+      return {
+        success: false,
+        error: {
+          code: "INVALID_RESPONSE",
+          message: "Response body is not valid JSON",
+        },
+      };
+    }
+
+    return payload;
   } catch (error) {
     return {
       success: false,
       error: {
         code: "NETWORK_ERROR",
-        message: error instanceof Error ? error.message : "Failed to communicate with API",
+        message:
+          error instanceof Error ? error.message : "Failed to communicate with API",
       },
     };
   }

@@ -1,38 +1,59 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { LayoutDashboard, TrendingUp, Users, Package, ShieldAlert } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, LucideIcon, Package, ShieldAlert, TrendingUp, Users } from "lucide-react";
+import { cn } from "../../lib/utils";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/sales", label: "Sales Analytics", icon: TrendingUp },
+  { href: "/customers", label: "Customers", icon: Users },
+  { href: "/orders", label: "Orders & Inventory", icon: Package },
+];
 
 export function Sidebar() {
-  const navItems = [
-    { href: "/", label: "Overview", icon: LayoutDashboard },
-    { href: "/sales", label: "Sales Analytics", icon: TrendingUp },
-    { href: "/customers", label: "Customers", icon: Users },
-    { href: "/orders", label: "Orders & Inventory", icon: Package },
-  ];
+  const pathname = usePathname();
 
   return (
-    <aside className="w-64 border-r border-slate-200 bg-slate-900 text-slate-100 flex flex-col min-h-screen">
-      <div className="h-16 flex items-center gap-3 px-6 border-b border-slate-800">
-        <div className="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-white tracking-wider">
+    <aside className="flex min-h-screen w-64 flex-col border-r border-slate-200 bg-slate-900 text-slate-100">
+      <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-6">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 font-bold tracking-wider text-white">
           AX
         </div>
-        <span className="font-bold text-lg tracking-tight">Axon Analytics</span>
+        <span className="text-lg font-bold tracking-tight">Axon Analytics</span>
       </div>
 
-      <div className="p-4 flex-1">
-        <div className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase px-3 mb-2">
+      <div className="flex-1 p-4">
+        <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           Management
         </div>
         <nav className="space-y-1">
-          {navItems.map((item) => {
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const isActive = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-sky-600 text-white"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                )}
               >
-                <Icon className="w-4 h-4 text-slate-400" />
+                <Icon
+                  className={cn("h-4 w-4", isActive ? "text-white" : "text-slate-400")}
+                />
                 {item.label}
               </Link>
             );
@@ -40,12 +61,14 @@ export function Sidebar() {
         </nav>
       </div>
 
-      <div className="p-4 border-t border-slate-800">
-        <div className="rounded-lg bg-slate-800/80 p-3 text-xs text-slate-400 flex items-start gap-2.5">
-          <ShieldAlert className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+      <div className="border-t border-slate-800 p-4">
+        <div className="flex items-start gap-2.5 rounded-lg bg-slate-800/80 p-3 text-xs text-slate-400">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
           <div>
             <p className="font-medium text-slate-200">Security Baseline</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">ClassicModels DB Tier 3 Encrypted</p>
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              ClassicModels DB Tier 3 Encrypted
+            </p>
           </div>
         </div>
       </div>
