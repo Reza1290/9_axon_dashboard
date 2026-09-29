@@ -45,7 +45,7 @@ export function Sidebar() {
           <ShieldAlert className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <div>
             <p className="font-medium text-slate-200">Security Baseline</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">ClassicModels DB Tier 3 Encrypted</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Axon DB Tier 3 Encrypted</p>
           </div>
         </div>
       </div>

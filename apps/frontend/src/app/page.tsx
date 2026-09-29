@@ -91,7 +91,7 @@ export default function HomePage() {
             Executive Overview
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Axon Sales Analytics baseplate connecting to ClassicModels operational store.
+            Axon Sales Analytics baseplate connecting to axon_dashboard_db operational store.
           </p>
         </div>
 

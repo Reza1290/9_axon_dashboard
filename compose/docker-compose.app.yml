@@ -18,7 +18,7 @@ services:
       DB_PORT: ${DB_PORT:-3306}
       DB_USER: ${DB_USER:-axon_user}
       DB_PASSWORD: ${DB_PASSWORD:-axon_secret_password}
-      DB_NAME: ${DB_NAME:-classicmodels}
+      DB_NAME: ${DB_NAME:-axon_dashboard_db}
       JWT_SECRET: ${JWT_SECRET:-axon_default_secret_key_minimum_16_chars}
     ports:
       - "${BACKEND_PORT:-5000}:5000"

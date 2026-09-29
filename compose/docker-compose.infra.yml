@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
-      MYSQL_DATABASE: ${DB_NAME:-classicmodels}
+      MYSQL_DATABASE: ${DB_NAME:-axon_dashboard_db}
       MYSQL_USER: ${DB_USER:-axon_user}
       MYSQL_PASSWORD: ${DB_PASSWORD:-axon_secret_password}
     ports:
