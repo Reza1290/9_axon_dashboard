@@ -1,5 +1,6 @@
 networks:
   axon-network:
+    name: ${COMPOSE_PROJECT_NAME:-axon}-network
     external: true
 
 services:
@@ -8,7 +9,7 @@ services:
       context: ../apps/backend
       dockerfile: Dockerfile
     image: ${REGISTRY_PREFIX:-ghcr.io/reza1290}/axon-backend:${BACKEND_IMAGE_TAG:-0.1.0}
-    container_name: axon-backend
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-backend
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -36,7 +37,7 @@ services:
       context: ../apps/frontend
       dockerfile: Dockerfile
     image: ${REGISTRY_PREFIX:-ghcr.io/reza1290}/axon-frontend:${FRONTEND_IMAGE_TAG:-0.1.0}
-    container_name: axon-frontend
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-frontend
     restart: unless-stopped
     environment:
       NODE_ENV: production

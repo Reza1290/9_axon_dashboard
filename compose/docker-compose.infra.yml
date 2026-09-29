@@ -1,16 +1,16 @@
 networks:
   axon-network:
-    name: axon-network
+    name: ${COMPOSE_PROJECT_NAME:-axon}-network
     driver: bridge
 
 volumes:
   mysql_data:
-    name: axon_mysql_data
+    name: ${COMPOSE_PROJECT_NAME:-axon}_mysql_data
 
 services:
   mysql:
     image: mysql:8.0
-    container_name: axon-mysql
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
@@ -23,7 +23,9 @@ services:
       - mysql_data:/var/lib/mysql
       - ../infra/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     networks:
-      - axon-network
+      axon-network:
+        aliases:
+          - axon-mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
       interval: 10s
@@ -33,7 +35,7 @@ services:
 
   nginx:
     image: nginxinc/nginx-unprivileged:1.27-alpine
-    container_name: axon-nginx
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-nginx
     restart: unless-stopped
     ports:
       - "${HTTP_PORT:-80}:8080"
@@ -51,7 +53,7 @@ services:
 
   fluent-bit:
     image: fluent/fluent-bit:3.0.7
-    container_name: axon-fluent-bit
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-fluent-bit
     restart: unless-stopped
     ports:
       - "${FLUENTBIT_FORWARD_PORT:-24224}:24224"
