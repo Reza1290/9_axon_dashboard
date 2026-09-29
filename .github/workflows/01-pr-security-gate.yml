@@ -1,0 +1,129 @@
+name: 01 - Pull Request Security & Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "apps/**"
+      - "compose/**"
+      - "infra/**"
+      - "policy/**"
+      - "package*.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Secret Scanning (Gitleaks)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@725f46256f108d4beea3e3fb77a7590d96d9972c # v2.3.8
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sast:
+    name: Static Application Security Testing (Semgrep)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run Semgrep SAST Scan
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src" returntocorp/semgrep:1.98.0 \
+            semgrep scan \
+            --config "p/typescript" \
+            --config "p/javascript" \
+            --config "p/owasp-top-ten" \
+            --config "p/react" \
+            --error \
+            /src
+
+  policy-as-code:
+    name: Policy-as-Code (OPA & Conftest)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup OPA
+        uses: open-policy-agent/setup-opa@35ebbcab30026e95655ec13e2f5b66d6287c9d92 # v2.2.3
+        with:
+          version: v0.68.0
+
+      - name: Run Policy Unit Tests
+        run: |
+          opa test policy/ -v
+
+      - name: Setup Conftest
+        uses: open-policy-agent/conftest-action/setup@1b7dc53bf72464730623f79ef6e48897585f67b5 # v1.2.0
+        with:
+          version: v0.55.0
+
+      - name: Verify Dockerfile Policies
+        run: |
+          conftest test -p policy/dockerfile.rego apps/backend/Dockerfile
+          conftest test -p policy/dockerfile.rego apps/frontend/Dockerfile
+
+      - name: Verify Docker Compose Policies
+        run: |
+          conftest test -p policy/compose.rego compose/docker-compose.infra.yml
+          conftest test -p policy/compose.rego compose/docker-compose.app.yml
+          conftest test -p policy/compose.rego compose/docker-compose.dev.yml
+
+  unit-tests:
+    name: Automated Unit Testing (Vitest)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5a1 # v4.1.0
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            apps/backend/package-lock.json
+            apps/frontend/package-lock.json
+
+      - name: Test Backend
+        run: |
+          cd apps/backend
+          npm ci
+          npm test
+
+      - name: Test Frontend
+        run: |
+          cd apps/frontend
+          npm ci
+          npm test
+
+  dependency-audit:
+    name: Software Composition Analysis (npm audit)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Audit Backend Dependencies
+        run: |
+          cd apps/backend
+          npm audit --audit-level=high
+
+      - name: Audit Frontend Dependencies
+        run: |
+          cd apps/frontend
+          npm audit --audit-level=high

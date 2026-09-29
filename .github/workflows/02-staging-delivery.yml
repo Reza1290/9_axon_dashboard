@@ -1,0 +1,167 @@
+name: 02 - Staging Continuous Delivery & Container Security
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/**"
+      - "compose/**"
+      - "infra/**"
+      - "policy/**"
+      - "package*.json"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: staging-delivery-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  BACKEND_IMAGE: ghcr.io/${{ github.repository_owner }}/axon-backend
+  FRONTEND_IMAGE: ghcr.io/${{ github.repository_owner }}/axon-frontend
+
+jobs:
+  build-scan-publish:
+    name: Build, Scan & Publish Staging Images
+    runs-on: ubuntu-22.04
+    outputs:
+      short_sha: ${{ steps.vars.outputs.short_sha }}
+      backend_image_sha: ${{ steps.vars.outputs.backend_image_sha }}
+      frontend_image_sha: ${{ steps.vars.outputs.frontend_image_sha }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Generate Short Commit SHA
+        id: vars
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "backend_image_sha=${BACKEND_IMAGE}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "frontend_image_sha=${FRONTEND_IMAGE}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Backend Image
+        uses: docker/build-push-action@471d1dc4e07e5cdedd4c2171150001c434f0b7a4 # v6.15.0
+        with:
+          context: ./apps/backend
+          file: ./apps/backend/Dockerfile
+          load: true
+          tags: |
+            ${{ steps.vars.outputs.backend_image_sha }}
+            ${{ env.BACKEND_IMAGE }}:staging
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build Frontend Image
+        uses: docker/build-push-action@471d1dc4e07e5cdedd4c2171150001c434f0b7a4 # v6.15.0
+        with:
+          context: ./apps/frontend
+          file: ./apps/frontend/Dockerfile
+          load: true
+          tags: |
+            ${{ steps.vars.outputs.frontend_image_sha }}
+            ${{ env.FRONTEND_IMAGE }}:staging
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run Trivy Vulnerability Scan on Backend
+        uses: aquasecurity/trivy-action@18f2510ee396bbf400402947b394f2dd8c87dbb0 # v0.29.0
+        with:
+          image-ref: ${{ steps.vars.outputs.backend_image_sha }}
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "CRITICAL"
+
+      - name: Run Trivy Vulnerability Scan on Frontend
+        uses: aquasecurity/trivy-action@18f2510ee396bbf400402947b394f2dd8c87dbb0 # v0.29.0
+        with:
+          image-ref: ${{ steps.vars.outputs.frontend_image_sha }}
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "CRITICAL"
+
+      - name: Push Verified Staging Images to GHCR
+        run: |
+          docker push ${{ steps.vars.outputs.backend_image_sha }}
+          docker push ${{ env.BACKEND_IMAGE }}:staging
+          docker push ${{ steps.vars.outputs.frontend_image_sha }}
+          docker push ${{ env.FRONTEND_IMAGE }}:staging
+
+      - name: Generate SBOM for Backend (Syft)
+        uses: anchore/sbom-action@f325610c9f50a54015d37c8d16cb3b0e2c8f4de0 # v0.18.0
+        with:
+          image: ${{ steps.vars.outputs.backend_image_sha }}
+          format: spdx-json
+          output-file: sbom-backend-staging.spdx.json
+
+      - name: Generate SBOM for Frontend (Syft)
+        uses: anchore/sbom-action@f325610c9f50a54015d37c8d16cb3b0e2c8f4de0 # v0.18.0
+        with:
+          image: ${{ steps.vars.outputs.frontend_image_sha }}
+          format: spdx-json
+          output-file: sbom-frontend-staging.spdx.json
+
+      - name: Upload Staging SBOM Artifacts
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        with:
+          name: staging-sbom-artifacts
+          path: |
+            sbom-backend-staging.spdx.json
+            sbom-frontend-staging.spdx.json
+          retention-days: 30
+
+  deploy-staging:
+    name: Deploy to Staging Environment
+    needs: build-scan-publish
+    runs-on: [self-hosted, axon-vm]
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Deploy Staging Stack
+        env:
+          REGISTRY_PREFIX: ghcr.io/${{ github.repository_owner }}
+          BACKEND_IMAGE_TAG: sha-${{ needs.build-scan-publish.outputs.short_sha }}
+          FRONTEND_IMAGE_TAG: sha-${{ needs.build-scan-publish.outputs.short_sha }}
+          HTTP_PORT: ${{ vars.HTTP_PORT || '8080' }}
+          BACKEND_PORT: ${{ vars.BACKEND_PORT || '5001' }}
+          FRONTEND_PORT: ${{ vars.FRONTEND_PORT || '3001' }}
+          DB_PORT: ${{ vars.DB_PORT || '3307' }}
+          COMPOSE_PROJECT_NAME: ${{ vars.COMPOSE_PROJECT_NAME || 'axon-staging' }}
+          DB_NAME: ${{ secrets.DB_NAME || 'axon_dashboard_staging_db' }}
+          DB_USER: ${{ secrets.DB_USER || 'axon_staging_user' }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD: ${{ secrets.DB_ROOT_PASSWORD }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          TARGET_DIR="/opt/axon/${COMPOSE_PROJECT_NAME}"
+          mkdir -p "${TARGET_DIR}"
+          cp -r compose "${TARGET_DIR}/"
+          cp -r infra "${TARGET_DIR}/"
+          cd "${TARGET_DIR}"
+          docker compose -p "${COMPOSE_PROJECT_NAME}" -f compose/docker-compose.infra.yml -f compose/docker-compose.app.yml pull
+          docker compose -p "${COMPOSE_PROJECT_NAME}" -f compose/docker-compose.infra.yml -f compose/docker-compose.app.yml up -d --remove-orphans
+          sleep 5
+          curl --fail http://localhost:${HTTP_PORT}/health || exit 1
