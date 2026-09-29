@@ -21,6 +21,7 @@ services:
       - "${DB_PORT:-3306}:3306"
     volumes:
       - mysql_dev_data:/var/lib/mysql
+      - ../infra/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     networks:
       - axon-dev-network
     healthcheck:

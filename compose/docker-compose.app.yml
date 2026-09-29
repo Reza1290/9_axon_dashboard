@@ -7,7 +7,7 @@ services:
     build:
       context: ../apps/backend
       dockerfile: Dockerfile
-    image: axon-backend:${BACKEND_IMAGE_TAG:-0.1.0}
+    image: ${REGISTRY_PREFIX:-ghcr.io/reza1290}/axon-backend:${BACKEND_IMAGE_TAG:-0.1.0}
     container_name: axon-backend
     restart: unless-stopped
     environment:
@@ -35,7 +35,7 @@ services:
     build:
       context: ../apps/frontend
       dockerfile: Dockerfile
-    image: axon-frontend:${FRONTEND_IMAGE_TAG:-0.1.0}
+    image: ${REGISTRY_PREFIX:-ghcr.io/reza1290}/axon-frontend:${FRONTEND_IMAGE_TAG:-0.1.0}
     container_name: axon-frontend
     restart: unless-stopped
     environment:
