@@ -75,20 +75,24 @@ jobs:
           output-file: sbom-frontend-${{ steps.version.outputs.version }}.spdx.json
 
       - name: Generate Final Trivy Audit Report for Backend
-        uses: aquasecurity/trivy-action@18f2510ee396bbf400402947b394f2dd8c87dbb0 # v0.29.0
-        with:
-          image-ref: ${{ env.BACKEND_IMAGE }}:${{ steps.version.outputs.version }}
-          format: "json"
-          output: "trivy-backend-${{ steps.version.outputs.version }}-audit.json"
-          severity: "CRITICAL,HIGH"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "${{ github.workspace }}:/workspace" \
+            aquasec/trivy:0.60.0 image \
+            --format json \
+            --output "/workspace/trivy-backend-${{ steps.version.outputs.version }}-audit.json" \
+            --severity CRITICAL,HIGH \
+            ${{ env.BACKEND_IMAGE }}:${{ steps.version.outputs.version }}
 
       - name: Generate Final Trivy Audit Report for Frontend
-        uses: aquasecurity/trivy-action@18f2510ee396bbf400402947b394f2dd8c87dbb0 # v0.29.0
-        with:
-          image-ref: ${{ env.FRONTEND_IMAGE }}:${{ steps.version.outputs.version }}
-          format: "json"
-          output: "trivy-frontend-${{ steps.version.outputs.version }}-audit.json"
-          severity: "CRITICAL,HIGH"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "${{ github.workspace }}:/workspace" \
+            aquasec/trivy:0.60.0 image \
+            --format json \
+            --output "/workspace/trivy-frontend-${{ steps.version.outputs.version }}-audit.json" \
+            --severity CRITICAL,HIGH \
+            ${{ env.FRONTEND_IMAGE }}:${{ steps.version.outputs.version }}
 
       - name: Package Production Deployment Manifests
         run: |
