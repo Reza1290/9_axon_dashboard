@@ -11,7 +11,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=5000
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --chown=node:node --from=builder /app/dist ./dist
 USER node
 EXPOSE 5000
