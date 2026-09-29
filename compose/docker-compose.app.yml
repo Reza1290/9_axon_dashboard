@@ -1,7 +1,6 @@
 networks:
   axon-network:
     name: ${COMPOSE_PROJECT_NAME:-axon}-network
-    external: true
 
 services:
   axon-backend:
