@@ -36,7 +36,7 @@ export function SalesAnalytics() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sales Analytics</h1>
           <p className="text-sm text-slate-500">
-            Consolidated revenue and order performance from the ClassicModels store.
+            Consolidated revenue and order performance from the axon_dashboard_db store.
           </p>
         </div>
         {data ? (

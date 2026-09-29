@@ -18,7 +18,7 @@ export function OverviewDashboard() {
           Executive Overview
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Axon Sales Analytics connected to the ClassicModels operational store.
+          Axon Sales Analytics connected to the axon_dashboard_db operational store.
         </p>
       </div>
 
