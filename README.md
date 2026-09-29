@@ -1,6 +1,6 @@
 # Axon Sales Analytics Platform
 
-An enterprise Business Intelligence (BI) and operational analytics platform designed with a DevSecOps-ready architecture, built upon the ClassicModels relational database schema.
+An enterprise Business Intelligence (BI) and operational analytics platform designed with a DevSecOps-ready architecture, built upon the axon_dashboard_db operational store.
 
 ---
 
@@ -18,7 +18,7 @@ The platform implements a multi-tier, modular system adhering to Clean Architect
 
 - **Frontend Tier (`apps/frontend`)**: Next.js App Router, React, Tailwind CSS, TypeScript. Standalone container output for lightweight Docker distribution.
 - **Backend Tier (`apps/backend`)**: Node.js, Express, TypeScript. Structured as a Modular Monolith with strict Clean Architecture boundaries (Domain, Application, Infrastructure).
-- **Database Tier**: MySQL 8.0 hosting the ClassicModels schema with strict parameterization and access controls.
+- **Database Tier**: MySQL 8.0 hosting the axon_dashboard_db operational store with strict parameterization and access controls.
 - **Security & DevSecOps**:
   - Centralized security filter chain (Helmet, CORS, rate limiting, request validation).
   - Runtime payload validation via Zod schemas.

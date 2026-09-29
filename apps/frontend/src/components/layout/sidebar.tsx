@@ -67,7 +67,7 @@ export function Sidebar() {
           <div>
             <p className="font-medium text-slate-200">Security Baseline</p>
             <p className="mt-0.5 text-[11px] text-slate-400">
-              ClassicModels DB Tier 3 Encrypted
+              Axon DB Tier 3 Encrypted
             </p>
           </div>
         </div>

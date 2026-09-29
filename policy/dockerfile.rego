@@ -2,7 +2,15 @@ package main
 
 import rego.v1
 
+is_dockerfile if {
+  is_array(input)
+  some cmd in input
+  is_object(cmd)
+  cmd.Cmd
+}
+
 deny contains msg if {
+  is_dockerfile
   some cmd in input
   cmd.Cmd == "from"
   some val in cmd.Value
@@ -17,6 +25,7 @@ has_user if {
 }
 
 deny contains msg if {
+  is_dockerfile
   not has_user
   msg := "Dockerfile must declare an unprivileged non-root USER"
 }
@@ -27,6 +36,7 @@ has_healthcheck if {
 }
 
 deny contains msg if {
+  is_dockerfile
   not has_healthcheck
   msg := "Dockerfile must declare a HEALTHCHECK instruction"
 }

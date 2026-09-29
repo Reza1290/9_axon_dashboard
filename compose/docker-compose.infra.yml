@@ -1,31 +1,71 @@
 networks:
   axon-network:
-    name: axon-network
+    name: ${COMPOSE_PROJECT_NAME:-axon}-network
     driver: bridge
 
 volumes:
   mysql_data:
-    name: axon_mysql_data
+    name: ${COMPOSE_PROJECT_NAME:-axon}_mysql_data
 
 services:
   mysql:
     image: mysql:8.0
-    container_name: axon-mysql
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
-      MYSQL_DATABASE: ${DB_NAME:-classicmodels}
+      MYSQL_DATABASE: ${DB_NAME:-axon_dashboard_db}
       MYSQL_USER: ${DB_USER:-axon_user}
       MYSQL_PASSWORD: ${DB_PASSWORD:-axon_secret_password}
     ports:
       - "${DB_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ../infra/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     networks:
-      - axon-network
+      axon-network:
+        aliases:
+          - axon-mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 20s
+
+  nginx:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-nginx
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:8080"
+    volumes:
+      - ../infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../infra/nginx/conf.d:/etc/nginx/conf.d:ro
+    networks:
+      - axon-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  fluent-bit:
+    image: fluent/fluent-bit:3.0.7
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-fluent-bit
+    restart: unless-stopped
+    ports:
+      - "${FLUENTBIT_FORWARD_PORT:-24224}:24224"
+      - "${FLUENTBIT_HTTP_PORT:-8888}:8888"
+    volumes:
+      - ../infra/fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ../infra/fluent-bit/parsers.conf:/fluent-bit/etc/parsers.conf:ro
+    networks:
+      - axon-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:2020/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

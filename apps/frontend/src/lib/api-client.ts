@@ -1,10 +1,22 @@
 import { ApiResponse } from "../types/api";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api/v1";
+export const getBaseUrl = (): string => {
+  if (typeof window !== "undefined") {
+    return process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
+  }
+  return (
+    process.env.INTERNAL_API_URL ||
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    "http://localhost:5000/api/v1"
+  );
+};
 
-const buildUrl = (endpoint: string): string =>
-  `${API_BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+export const API_BASE_URL = getBaseUrl();
+
+const buildUrl = (endpoint: string): string => {
+  const baseUrl = getBaseUrl();
+  return `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+};
 
 export async function apiClient<T>(
   endpoint: string,
