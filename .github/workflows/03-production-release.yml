@@ -12,22 +12,30 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  BACKEND_IMAGE: ghcr.io/${{ github.repository_owner }}/axon-backend
-  FRONTEND_IMAGE: ghcr.io/${{ github.repository_owner }}/axon-frontend
 
 jobs:
   promote-sign-archive:
     name: Promote, Sign & Archive Release Artifacts
     runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      repo_owner_lc: ${{ steps.version.outputs.repo_owner_lc }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Extract Release Version
+      - name: Extract Release Version and Configure Variables
         id: version
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
+          REPO_OWNER_LC=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          BACKEND_BASE="ghcr.io/${REPO_OWNER_LC}/axon-backend"
+          FRONTEND_BASE="ghcr.io/${REPO_OWNER_LC}/axon-frontend"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "repo_owner_lc=${REPO_OWNER_LC}" >> "$GITHUB_OUTPUT"
+          echo "BACKEND_IMAGE=${BACKEND_BASE}" >> "$GITHUB_ENV"
+          echo "FRONTEND_IMAGE=${FRONTEND_BASE}" >> "$GITHUB_ENV"
+          echo "REGISTRY_PREFIX=ghcr.io/${REPO_OWNER_LC}" >> "$GITHUB_ENV"
           echo "Promoting release version: ${VERSION}"
 
       - name: Set up Cosign
@@ -126,7 +134,7 @@ jobs:
 
       - name: Deploy Production Stack
         env:
-          REGISTRY_PREFIX: ghcr.io/${{ github.repository_owner }}
+          REGISTRY_PREFIX: ghcr.io/${{ needs.promote-sign-archive.outputs.repo_owner_lc }}
           BACKEND_IMAGE_TAG: ${{ github.ref_name }}
           FRONTEND_IMAGE_TAG: ${{ github.ref_name }}
           HTTP_PORT: ${{ vars.HTTP_PORT || '80' }}

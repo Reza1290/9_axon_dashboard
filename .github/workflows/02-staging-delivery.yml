@@ -23,8 +23,6 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  BACKEND_IMAGE: ghcr.io/${{ github.repository_owner }}/axon-backend
-  FRONTEND_IMAGE: ghcr.io/${{ github.repository_owner }}/axon-frontend
 
 jobs:
   build-scan-publish:
@@ -32,19 +30,27 @@ jobs:
     runs-on: ubuntu-22.04
     outputs:
       short_sha: ${{ steps.vars.outputs.short_sha }}
+      repo_owner_lc: ${{ steps.vars.outputs.repo_owner_lc }}
       backend_image_sha: ${{ steps.vars.outputs.backend_image_sha }}
       frontend_image_sha: ${{ steps.vars.outputs.frontend_image_sha }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Generate Short Commit SHA
+      - name: Configure Lowercase Image Variables
         id: vars
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
+          REPO_OWNER_LC=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          BACKEND_BASE="ghcr.io/${REPO_OWNER_LC}/axon-backend"
+          FRONTEND_BASE="ghcr.io/${REPO_OWNER_LC}/axon-frontend"
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
-          echo "backend_image_sha=${BACKEND_IMAGE}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
-          echo "frontend_image_sha=${FRONTEND_IMAGE}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "repo_owner_lc=${REPO_OWNER_LC}" >> "$GITHUB_OUTPUT"
+          echo "backend_image_sha=${BACKEND_BASE}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "frontend_image_sha=${FRONTEND_BASE}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "BACKEND_IMAGE=${BACKEND_BASE}" >> "$GITHUB_ENV"
+          echo "FRONTEND_IMAGE=${FRONTEND_BASE}" >> "$GITHUB_ENV"
+          echo "REGISTRY_PREFIX=ghcr.io/${REPO_OWNER_LC}" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
@@ -145,7 +151,7 @@ jobs:
 
       - name: Deploy Staging Stack
         env:
-          REGISTRY_PREFIX: ghcr.io/${{ github.repository_owner }}
+          REGISTRY_PREFIX: ghcr.io/${{ needs.build-scan-publish.outputs.repo_owner_lc }}
           BACKEND_IMAGE_TAG: sha-${{ needs.build-scan-publish.outputs.short_sha }}
           FRONTEND_IMAGE_TAG: sha-${{ needs.build-scan-publish.outputs.short_sha }}
           HTTP_PORT: ${{ vars.HTTP_PORT || '8080' }}
