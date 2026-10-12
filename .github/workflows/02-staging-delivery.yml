@@ -116,14 +116,14 @@ jobs:
           docker push ${{ env.FRONTEND_IMAGE }}:staging
 
       - name: Generate SBOM for Backend (Syft)
-        uses: anchore/sbom-action@f325610c9f50a54015d37c8d16cb3b0e2c8f4de0 # v0.18.0
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
         with:
           image: ${{ steps.vars.outputs.backend_image_sha }}
           format: spdx-json
           output-file: sbom-backend-staging.spdx.json
 
       - name: Generate SBOM for Frontend (Syft)
-        uses: anchore/sbom-action@f325610c9f50a54015d37c8d16cb3b0e2c8f4de0 # v0.18.0
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
         with:
           image: ${{ steps.vars.outputs.frontend_image_sha }}
           format: spdx-json

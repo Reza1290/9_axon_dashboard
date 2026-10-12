@@ -69,14 +69,14 @@ jobs:
           cosign sign --yes ${{ env.FRONTEND_IMAGE }}:${{ steps.version.outputs.version }}
 
       - name: Generate Production SBOM for Backend (Syft)
-        uses: anchore/sbom-action@f325610c9f50a54015d37c8d16cb3b0e2c8f4de0 # v0.18.0
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
         with:
           image: ${{ env.BACKEND_IMAGE }}:${{ steps.version.outputs.version }}
           format: spdx-json
           output-file: sbom-backend-${{ steps.version.outputs.version }}.spdx.json
 
       - name: Generate Production SBOM for Frontend (Syft)
-        uses: anchore/sbom-action@f325610c9f50a54015d37c8d16cb3b0e2c8f4de0 # v0.18.0
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
         with:
           image: ${{ env.FRONTEND_IMAGE }}:${{ steps.version.outputs.version }}
           format: spdx-json
