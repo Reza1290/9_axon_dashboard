@@ -12,6 +12,7 @@ const envSchema = z.object({
   DB_USER: z.string().default("root"),
   DB_PASSWORD: z.string().default(""),
   DB_NAME: z.string().default("axon_dashboard_db"),
+  CLASSICMODELS_DB_NAME: z.string().default("classicmodels"),
   DB_CONNECTION_LIMIT: z.coerce.number().default(10),
   JWT_SECRET: z.string().min(16).default("axon_default_secret_key_minimum_16_chars"),
   JWT_EXPIRES_IN: z.string().default("1d"),
