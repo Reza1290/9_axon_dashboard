@@ -1,6 +1,7 @@
 import express, { Application, Request, Response, NextFunction } from "express";
 import cors from "cors";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 import { env } from "./core/config/env";
 import { requestLogger } from "./core/middleware/request-logger.middleware";
 import { errorHandler } from "./core/middleware/error-handler.middleware";
@@ -9,6 +10,7 @@ import { checkDatabaseConnection } from "./core/database/connection";
 import { createAuthRouter } from "./modules/auth";
 import { createSalesRouter } from "./modules/sales";
 import { createCustomersRouter } from "./modules/customers";
+import { createProductsRouter } from "./modules/products";
 import { createOrdersRouter } from "./modules/orders";
 
 const registerSecurityMiddleware = (app: Application): void => {
@@ -19,6 +21,7 @@ const registerSecurityMiddleware = (app: Application): void => {
       credentials: true,
     })
   );
+  app.use(cookieParser());
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
   app.use(requestLogger);
@@ -49,6 +52,7 @@ const registerApiRoutes = (app: Application): void => {
   apiV1Router.use("/auth", createAuthRouter());
   apiV1Router.use("/sales", createSalesRouter());
   apiV1Router.use("/customers", createCustomersRouter());
+  apiV1Router.use("/products", createProductsRouter());
   apiV1Router.use("/orders", createOrdersRouter());
 
   app.use("/api/v1", apiV1Router);

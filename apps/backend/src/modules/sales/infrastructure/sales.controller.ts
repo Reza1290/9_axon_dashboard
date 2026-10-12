@@ -1,29 +1,53 @@
 import { Request, Response, NextFunction } from "express";
+import { GetRevenueKPIUseCase } from "../application/get-revenue-kpi.use-case";
+import { GetRevenueTrendUseCase } from "../application/get-revenue-trend.use-case";
 import { SalesFilterQuery } from "./sales.schema";
+import { UnauthorizedError } from "../../../core/errors/app-error";
 
 export class SalesController {
-  public getOverview = async (
-    req: Request<unknown, unknown, unknown, SalesFilterQuery>,
+  constructor(
+    private readonly getRevenueKPIUseCase: GetRevenueKPIUseCase,
+    private readonly getRevenueTrendUseCase: GetRevenueTrendUseCase
+  ) {}
+
+  public getKPI = async (
+    req: Request,
     res: Response,
     next: NextFunction
   ): Promise<void> => {
     try {
-      const { startDate, endDate } = req.query;
+      if (!req.user) {
+        throw new UnauthorizedError("Authentication required");
+      }
+
+      const query = req.query as unknown as SalesFilterQuery;
+      const result = await this.getRevenueKPIUseCase.execute(req.user, query);
 
       res.status(200).json({
         success: true,
-        data: {
-          metrics: {
-            totalRevenue: 1250000.5,
-            totalOrders: 326,
-            averageOrderValue: 3834.35,
-            totalCustomers: 98,
-          },
-          period: {
-            startDate: startDate || "2024-01-01",
-            endDate: endDate || "2024-12-31",
-          },
-        },
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public getTrend = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError("Authentication required");
+      }
+
+      const query = req.query as unknown as SalesFilterQuery;
+      const result = await this.getRevenueTrendUseCase.execute(req.user, query);
+
+      res.status(200).json({
+        success: true,
+        data: result,
       });
     } catch (error) {
       next(error);

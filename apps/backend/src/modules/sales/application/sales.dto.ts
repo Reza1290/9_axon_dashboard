@@ -1,9 +1,15 @@
-import { SalesMetrics } from "../domain/sales.repository";
+import { RevenueKPI, SalesTrendPoint } from "../domain/sales.repository";
 
-export interface SalesSummaryResponseDTO {
-  metrics: SalesMetrics;
-  period: {
+export interface SalesKPIResponseDTO {
+  metrics: RevenueKPI;
+  filter: {
     startDate?: string;
     endDate?: string;
+    officeCode?: string;
+    productLine?: string;
   };
+}
+
+export interface SalesTrendResponseDTO {
+  trends: SalesTrendPoint[];
 }
