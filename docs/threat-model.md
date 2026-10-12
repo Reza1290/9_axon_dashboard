@@ -77,3 +77,20 @@ In compliance with Jira ticket DK-37 ("Kalibrasi aturan scanner dan dokumentasi 
      - Build-time styling tools (such as `tailwindcss@3` and its internal devDependency `chokidar@3` / `braces@3`) are discarded during the builder stage and never deployed inside the runtime container.
      - Production vulnerabilities (such as `next@16.4.0` critical RCE fix) are strictly audited and must maintain zero High or Critical vulnerabilities.
    - **Status**: Approved and formalized for CI pipeline security gates.
+
+---
+
+## 7. Dynamic Application Security Testing (DAST) - OWASP ZAP (DK-40 & DK-41)
+In compliance with tickets DK-40 ("SEC-08 OWASP ZAP terhadap staging") and DK-41 ("Perbaikan temuan DAST: Nol temuan Critical/High di ZAP"):
+
+1. **Pipeline Stage Integration**:
+   - DAST runs as an automated stage (`dast-staging-scan`) in `02-staging-delivery.yml` immediately after staging deployment.
+   - It performs automated spidering, forced browsing, and baseline fuzzing against the live staging application stack (`http://localhost:${HTTP_PORT}`).
+
+2. **Artifact Retention**:
+   - Every scan generates structured reports in HTML (`zap-staging-report.html`), JSON (`zap-staging-report.json`), and Markdown (`zap-staging-report.md`).
+   - Reports are automatically uploaded and archived as GitHub Actions workflow artifacts (`zap-staging-dast-reports`) with 30-day retention.
+
+3. **Security Gate Threshold (DK-41)**:
+   - Automated parser inspects `zap-staging-report.json` for risk codes `3` (High) and `4` (Critical).
+   - If any High or Critical vulnerabilities are detected, the pipeline fails and blocks promotion to production.

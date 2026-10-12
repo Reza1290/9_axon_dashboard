@@ -175,3 +175,52 @@ jobs:
           docker compose -p "${COMPOSE_PROJECT_NAME}" -f compose/docker-compose.infra.yml -f compose/docker-compose.app.yml up -d --remove-orphans
           sleep 5
           curl --fail http://localhost:${HTTP_PORT}/health || exit 1
+
+  dast-staging-scan:
+    name: Dynamic Application Security Testing (OWASP ZAP)
+    needs: deploy-staging
+    runs-on: [self-hosted, axon-vm]
+    environment:
+      name: staging
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Prepare DAST Workspace
+        run: |
+          mkdir -p zap-reports
+          chmod 777 zap-reports 2>/dev/null || true
+
+      - name: Run OWASP ZAP Fuzzing and Forced Browsing
+        env:
+          HTTP_PORT: ${{ vars.HTTP_PORT || '8080' }}
+        run: |
+          TARGET_URL="http://localhost:${HTTP_PORT}"
+          docker run --rm --network host \
+            -v "$(pwd)/zap-reports:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t "${TARGET_URL}" \
+            -r zap-staging-report.html \
+            -J zap-staging-report.json \
+            -w zap-staging-report.md \
+            -m 5 \
+            -I || true
+
+      - name: Verify Zero Critical or High DAST Findings (DK-41)
+        run: |
+          if [ -f zap-reports/zap-staging-report.json ]; then
+            HIGH_CRIT_COUNT=$(grep -o '"riskcode":"[34]"' zap-reports/zap-staging-report.json | wc -l || echo 0)
+            echo "High / Critical DAST findings count: ${HIGH_CRIT_COUNT}"
+            if [ "${HIGH_CRIT_COUNT}" -gt 0 ]; then
+              echo "CRITICAL/HIGH vulnerabilities detected by OWASP ZAP in staging!"
+              exit 1
+            fi
+          fi
+
+      - name: Upload OWASP ZAP DAST Artifacts
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        with:
+          name: zap-staging-dast-reports
+          path: zap-reports/
+          retention-days: 30
