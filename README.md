@@ -118,6 +118,21 @@ For detailed development conventions and architectural guidelines, refer to [doc
    npm run dev
    ```
 
+### Code Quality & Security Linting
+
+To run static analysis and security linting:
+```bash
+# In apps/backend
+npm run lint
+
+# In apps/frontend
+npm run lint
+```
+
+For VS Code or IntelliJ:
+1. Install the official **ESLint** extension (`dbaeumer.vscode-eslint`).
+2. Install the **SonarLint** extension (`SonarSource.sonarlint-vscode`) for real-time security hotspot and code smell detection.
+
 ---
 
 ## Security Policy
@@ -125,3 +140,4 @@ For detailed development conventions and architectural guidelines, refer to [doc
 - All database queries must use prepared statements or type-safe query builders. Direct string interpolation in SQL queries is prohibited.
 - No sensitive credentials, private keys, or certificates may be committed to this repository.
 - Automated security testing (SAST, SCA, container image scanning) runs on all Pull Requests targeting the `main` branch.
+- For complete threat modeling and sensitive data classification, refer to [docs/threat-model.md](docs/threat-model.md).
