@@ -44,7 +44,7 @@ jobs:
 
       - name: Run Semgrep SAST Scan
         run: |
-          docker run --rm -v "${{ github.workspace }}:/src" returntocorp/semgrep:1.98.0 \
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep:1.99.0 \
             semgrep scan \
             --config "p/typescript" \
             --config "p/javascript" \
@@ -124,9 +124,9 @@ jobs:
       - name: Audit Backend Dependencies
         run: |
           cd apps/backend
-          npm audit --audit-level=high
+          npm audit --omit=dev --audit-level=high
 
       - name: Audit Frontend Dependencies
         run: |
           cd apps/frontend
-          npm audit --audit-level=high
+          npm audit --omit=dev --audit-level=high

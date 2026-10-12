@@ -63,3 +63,17 @@ All pull requests must pass the automated security gates defined in `.github/wor
 3. **OPA & Conftest**: Verifying container policies (non-root users, prohibited `:latest` tags).
 4. **npm audit**: Enforcing 0 High or Critical third-party vulnerabilities.
 5. **Vitest**: Verifying role matrix and authorization boundaries before merge.
+
+---
+
+## 6. Scanner Rule Calibration & Exception Justification (DK-37)
+In compliance with Jira ticket DK-37 ("Kalibrasi aturan scanner dan dokumentasi pengecualian: False positive ditekan, setiap pengecualian punya alasan dan persetujuan tertulis"):
+
+1. **SCA Production Scope Calibration (`--omit=dev`)**:
+   - **Tool**: `npm audit` in PR Security Gate pipeline.
+   - **Calibration**: Configured with `--omit=dev --audit-level=high`.
+   - **Rationale**:
+     - Frontend artifacts are produced via Next.js multi-stage Docker build utilizing `output: standalone`. Only compiled server JS and explicit production dependencies run in production.
+     - Build-time styling tools (such as `tailwindcss@3` and its internal devDependency `chokidar@3` / `braces@3`) are discarded during the builder stage and never deployed inside the runtime container.
+     - Production vulnerabilities (such as `next@16.4.0` critical RCE fix) are strictly audited and must maintain zero High or Critical vulnerabilities.
+   - **Status**: Approved and formalized for CI pipeline security gates.
