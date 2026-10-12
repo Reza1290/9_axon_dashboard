@@ -1,15 +1,7 @@
-import { Router } from "express";
-
-export const createCustomersRouter = (): Router => {
-  const router = Router();
-
-  router.get("/", (_req, res) => {
-    res.status(200).json({
-      success: true,
-      message: "Customers module baseplate ready for sprint implementation",
-      data: [],
-    });
-  });
-
-  return router;
-};
+export { createCustomersRouter } from "./infrastructure/customer.routes";
+export { GetCustomersUseCase } from "./application/get-customers.use-case";
+export { mapCustomerToRoleDTO } from "./application/customer.dto";
+export { MysqlCustomerRepository } from "./infrastructure/mysql-customer.repository";
+export type { CustomerEntity } from "./domain/customer.entity";
+export type { ICustomerRepository, CustomerFilter } from "./domain/customer.repository";
+export type { CustomerRoleDTO, CustomerListResponseDTO } from "./application/customer.dto";
