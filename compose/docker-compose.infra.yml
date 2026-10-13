@@ -52,7 +52,7 @@ services:
       start_period: 5s
 
   fluent-bit:
-    image: fluent/fluent-bit:3.0.7
+    image: fluent/fluent-bit:3.0.7-debug
     container_name: ${COMPOSE_PROJECT_NAME:-axon}-fluent-bit
     restart: unless-stopped
     ports:
@@ -64,7 +64,7 @@ services:
     networks:
       - axon-network
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:2020/api/v1/health"]
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:2020/api/v1/health"]
       interval: 15s
       timeout: 5s
       retries: 3
