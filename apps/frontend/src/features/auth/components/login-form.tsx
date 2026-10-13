@@ -7,8 +7,9 @@ import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
 import { useLogin } from "../use-login";
+import { AUTH_TOKEN_STORAGE_KEY } from "../../../lib/api-client";
 
-export const AUTH_TOKEN_STORAGE_KEY = "axon_auth_token";
+export { AUTH_TOKEN_STORAGE_KEY };
 
 export function LoginForm() {
   const router = useRouter();

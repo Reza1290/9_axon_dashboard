@@ -97,4 +97,34 @@ describe("apiClient", () => {
     expect(response.error?.code).toBe("NETWORK_ERROR");
     expect(response.error?.message).toBe("connection refused");
   });
+
+  it("passes credentials include and attaches authorization header from storage", async () => {
+    const fakeStorage: Record<string, string> = { axon_auth_token: "test_jwt_token" };
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: (key: string) => fakeStorage[key] ?? null,
+      },
+    });
+
+    mockFetch({
+      ok: true,
+      status: 200,
+      statusText: "OK",
+      json: async () => ({ success: true, data: {} }),
+    });
+
+    await apiClient("/secure");
+
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/v1/secure",
+      expect.objectContaining({
+        credentials: "include",
+        headers: expect.any(Headers),
+      })
+    );
+
+    const callArgs = vi.mocked(fetch).mock.calls[0];
+    const headers = callArgs[1]?.headers as Headers;
+    expect(headers.get("Authorization")).toBe("Bearer test_jwt_token");
+  });
 });

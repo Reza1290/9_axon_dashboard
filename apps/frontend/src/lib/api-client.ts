@@ -18,6 +18,8 @@ const buildUrl = (endpoint: string): string => {
   return `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
 };
 
+export const AUTH_TOKEN_STORAGE_KEY = "axon_auth_token";
+
 export async function apiClient<T>(
   endpoint: string,
   options: RequestInit = {}
@@ -27,8 +29,19 @@ export async function apiClient<T>(
     headers.set("Content-Type", "application/json");
   }
 
+  if (typeof window !== "undefined" && !headers.has("Authorization")) {
+    const token = window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
+
   try {
-    const response = await fetch(buildUrl(endpoint), { ...options, headers });
+    const response = await fetch(buildUrl(endpoint), {
+      credentials: "include",
+      ...options,
+      headers,
+    });
     const payload = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
     if (!response.ok) {
