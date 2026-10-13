@@ -158,6 +158,8 @@ jobs:
           BACKEND_PORT: ${{ vars.BACKEND_PORT || '5001' }}
           FRONTEND_PORT: ${{ vars.FRONTEND_PORT || '3001' }}
           DB_PORT: ${{ vars.DB_PORT || '3307' }}
+          FLUENTBIT_FORWARD_PORT: ${{ vars.FLUENTBIT_FORWARD_PORT || '24225' }}
+          FLUENTBIT_HTTP_PORT: ${{ vars.FLUENTBIT_HTTP_PORT || '8889' }}
           COMPOSE_PROJECT_NAME: ${{ vars.COMPOSE_PROJECT_NAME || 'axon-staging' }}
           DB_NAME: ${{ secrets.DB_NAME || 'axon_dashboard_staging_db' }}
           DB_USER: ${{ secrets.DB_USER || 'axon_staging_user' }}
