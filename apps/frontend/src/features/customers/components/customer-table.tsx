@@ -28,15 +28,14 @@ export function CustomerTable({ customers }: { customers: Customer[] }) {
             <TableCell className="font-medium text-slate-900">
               {customer.customerNumber}
             </TableCell>
-            <TableCell>{customer.customerName}</TableCell>
-            <TableCell>
-              {customer.contactFirstName} {customer.contactLastName}
-            </TableCell>
+            <TableCell>{customer.contactName}</TableCell>
             <TableCell>
               {customer.city}, {customer.country}
             </TableCell>
             <TableCell className="text-right">
-              {customer.creditLimit === null ? "-" : formatCurrency(customer.creditLimit)}
+              {customer.creditLimit === null || customer.creditLimit === undefined
+                ? "-"
+                : formatCurrency(customer.creditLimit)}
             </TableCell>
           </TableRow>
         ))}

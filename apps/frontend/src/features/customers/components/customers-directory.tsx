@@ -30,14 +30,14 @@ export function CustomersDirectory() {
         </Card>
       ) : error ? (
         <Alert variant="error">{error}</Alert>
-      ) : !data || data.length === 0 ? (
+      ) : !data || data.items.length === 0 ? (
         <EmptyState
           icon={Users}
           title="No customers available"
           description="Customer records will appear here once the backend repository is connected."
         />
       ) : (
-        <CustomerTable customers={data} />
+        <CustomerTable customers={data.items} />
       )}
     </div>
   );

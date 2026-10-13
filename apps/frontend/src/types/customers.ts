@@ -1,10 +1,19 @@
 export interface Customer {
   customerNumber: number;
   customerName: string;
-  contactFirstName: string;
-  contactLastName: string;
+  contactName: string;
   phone: string;
   city: string;
   country: string;
-  creditLimit: number | null;
+  salesRepEmployeeNumber: number | null;
+  creditLimit?: number | null;
+  totalOrders: number;
+  totalSpent: number;
+}
+
+export interface CustomerListResponse {
+  items: Customer[];
+  total: number;
+  page: number;
+  limit: number;
 }
