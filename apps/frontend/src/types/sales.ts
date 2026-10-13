@@ -23,6 +23,16 @@ export interface SalesOverview {
   period?: SalesPeriod;
 }
 
+export interface SalesTrendPoint {
+  period: string;
+  revenue: number;
+  orderCount: number;
+}
+
+export interface SalesTrend {
+  trends: SalesTrendPoint[];
+}
+
 export interface SalesOverviewQuery {
   startDate?: string;
   endDate?: string;

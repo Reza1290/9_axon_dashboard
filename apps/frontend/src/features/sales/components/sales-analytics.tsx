@@ -17,6 +17,7 @@ import { formatCurrency, formatNumber } from "../../../lib/utils";
 import { SalesMetrics } from "../../../types/sales";
 import { useSalesOverview } from "../use-sales-overview";
 import { KpiGrid } from "./kpi-grid";
+import { SalesTrendPanel } from "./sales-trend-panel";
 
 function buildMetricRows(metrics: SalesMetrics) {
   return [
@@ -57,6 +58,7 @@ export function SalesAnalytics() {
       ) : data ? (
         <>
           <KpiGrid metrics={data.metrics} />
+          <SalesTrendPanel />
           <Card>
             <CardHeader>
               <CardTitle>Metric Breakdown</CardTitle>
