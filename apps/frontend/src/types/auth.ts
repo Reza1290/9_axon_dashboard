@@ -1,10 +1,12 @@
-export type UserRole = "admin" | "sales_rep" | "manager";
+export type UserRole = "ADMINISTRATOR" | "EXECUTIVE" | "MANAGER" | "STAFF";
 
 export interface User {
   id: string;
   email: string;
-  name: string;
+  name?: string;
   role: UserRole;
+  employeeNumber: number | null;
+  officeCode: string | null;
 }
 
 export interface LoginRequest {
