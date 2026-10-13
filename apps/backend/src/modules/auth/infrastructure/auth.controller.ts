@@ -2,7 +2,6 @@ import { Request, Response, NextFunction } from "express";
 import { LoginUseCase } from "../application/login.use-case";
 import { GetCurrentUserUseCase } from "../application/get-current-user.use-case";
 import { LoginInput } from "./auth.schema";
-import { env } from "../../../core/config/env";
 import { UnauthorizedError } from "../../../core/errors/app-error";
 
 export class AuthController {
@@ -19,11 +18,11 @@ export class AuthController {
     try {
       const result = await this.loginUseCase.execute(req.body);
 
-      const isProduction = env.NODE_ENV === "production";
+      const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
       res.cookie("axon_token", result.token, {
         httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction ? "strict" : "lax",
+        secure: Boolean(isHttps),
+        sameSite: isHttps ? "strict" : "lax",
         maxAge: 24 * 60 * 60 * 1000,
         path: "/",
       });
@@ -37,13 +36,13 @@ export class AuthController {
     }
   };
 
-  public logout = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+  public logout = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const isProduction = env.NODE_ENV === "production";
+      const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
       res.clearCookie("axon_token", {
         httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction ? "strict" : "lax",
+        secure: Boolean(isHttps),
+        sameSite: isHttps ? "strict" : "lax",
         path: "/",
       });
 
