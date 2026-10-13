@@ -5,6 +5,13 @@ export interface SalesMetrics {
   totalCustomers: number;
 }
 
+export interface SalesFilter {
+  startDate?: string;
+  endDate?: string;
+  officeCode?: string;
+  productLine?: string;
+}
+
 export interface SalesPeriod {
   startDate?: string;
   endDate?: string;
@@ -12,11 +19,13 @@ export interface SalesPeriod {
 
 export interface SalesOverview {
   metrics: SalesMetrics;
-  period: SalesPeriod;
+  filter: SalesFilter;
+  period?: SalesPeriod;
 }
 
 export interface SalesOverviewQuery {
   startDate?: string;
   endDate?: string;
+  officeCode?: string;
   productLine?: string;
 }

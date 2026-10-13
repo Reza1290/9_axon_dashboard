@@ -39,9 +39,10 @@ export function SalesAnalytics() {
             Consolidated revenue and order performance from the axon_dashboard_db store.
           </p>
         </div>
-        {data ? (
+        {data && (data.filter?.startDate || data.filter?.endDate || data.period?.startDate) ? (
           <Badge variant="info">
-            {data.period.startDate} to {data.period.endDate}
+            {data.filter?.startDate ?? data.period?.startDate ?? "Start"} to{" "}
+            {data.filter?.endDate ?? data.period?.endDate ?? "Present"}
           </Badge>
         ) : null}
       </div>

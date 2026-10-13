@@ -10,11 +10,14 @@ export function buildSalesOverviewEndpoint(query: SalesOverviewQuery = {}): stri
   if (query.endDate) {
     params.set("endDate", query.endDate);
   }
+  if (query.officeCode) {
+    params.set("officeCode", query.officeCode);
+  }
   if (query.productLine) {
     params.set("productLine", query.productLine);
   }
   const queryString = params.toString();
-  return queryString ? `/sales/overview?${queryString}` : "/sales/overview";
+  return queryString ? `/sales/kpi?${queryString}` : "/sales/kpi";
 }
 
 export function fetchSalesOverview(

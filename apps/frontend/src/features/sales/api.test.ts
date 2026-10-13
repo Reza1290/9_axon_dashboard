@@ -3,7 +3,7 @@ import { buildSalesOverviewEndpoint } from "./api";
 
 describe("buildSalesOverviewEndpoint", () => {
   it("returns the base path when no filters are provided", () => {
-    expect(buildSalesOverviewEndpoint()).toBe("/sales/overview");
+    expect(buildSalesOverviewEndpoint()).toBe("/sales/kpi");
   });
 
   it("serializes provided filters as query parameters", () => {
@@ -14,7 +14,7 @@ describe("buildSalesOverviewEndpoint", () => {
     });
 
     expect(endpoint).toBe(
-      "/sales/overview?startDate=2024-01-01T00%3A00%3A00.000Z&endDate=2024-12-31T00%3A00%3A00.000Z&productLine=Classic+Cars"
+      "/sales/kpi?startDate=2024-01-01T00%3A00%3A00.000Z&endDate=2024-12-31T00%3A00%3A00.000Z&productLine=Classic+Cars"
     );
   });
 });
