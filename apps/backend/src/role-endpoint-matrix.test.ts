@@ -112,6 +112,19 @@ describe("Role x Endpoint Matrix Test Suite (DK-24)", () => {
         ] as unknown as [unknown, unknown];
       }
 
+      if (sqlStr.includes("orderCount")) {
+        return [
+          [
+            {
+              period: "=cmd|' /C calc'!A0",
+              revenue: 1234.5,
+              orderCount: 7,
+            },
+          ],
+          [],
+        ] as unknown as [unknown, unknown];
+      }
+
       return [[], []] as unknown as [unknown, unknown];
     });
   });
@@ -120,6 +133,7 @@ describe("Role x Endpoint Matrix Test Suite (DK-24)", () => {
     const endpoints = [
       "/api/v1/auth/me",
       "/api/v1/sales/kpi",
+      "/api/v1/sales/export",
       "/api/v1/customers",
       "/api/v1/products",
     ];
@@ -180,6 +194,21 @@ describe("Role x Endpoint Matrix Test Suite (DK-24)", () => {
         } else {
           expect(item.buyPrice).toBe(48.81);
         }
+      });
+
+      it(`should export the sales trend CSV for ${role} with injection-safe cells`, async () => {
+        const token = createToken(role);
+        const response = await request(app)
+          .get("/api/v1/sales/export")
+          .set("Cookie", [`axon_token=${token}`]);
+
+        expect(response.status).toBe(200);
+        expect(response.headers["content-type"]).toContain("text/csv");
+        expect(response.headers["content-disposition"]).toContain("attachment");
+
+        const lines = response.text.split("\r\n");
+        expect(lines[0]).toBe("Period,Revenue,Orders");
+        expect(lines[1].startsWith("'=")).toBe(true);
       });
     });
   });

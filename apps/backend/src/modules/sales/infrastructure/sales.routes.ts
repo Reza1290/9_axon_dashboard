@@ -22,6 +22,7 @@ export const createSalesRouter = (): Router => {
 
   router.get("/kpi", validate({ query: salesFilterQuerySchema }), controller.getKPI);
   router.get("/trend", validate({ query: salesFilterQuerySchema }), controller.getTrend);
+  router.get("/export", validate({ query: salesFilterQuerySchema }), controller.exportTrend);
 
   return router;
 };

@@ -19,6 +19,7 @@ const registerSecurityMiddleware = (app: Application): void => {
     cors({
       origin: env.CORS_ORIGIN,
       credentials: true,
+      exposedHeaders: ["Content-Disposition"],
     })
   );
   app.use(cookieParser());
