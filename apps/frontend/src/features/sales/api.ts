@@ -2,7 +2,7 @@ import { apiClient } from "../../lib/api-client";
 import { ApiResponse } from "../../types/api";
 import { SalesOverview, SalesOverviewQuery } from "../../types/sales";
 
-export function buildSalesOverviewEndpoint(query: SalesOverviewQuery = {}): string {
+function buildFilterParams(query: SalesOverviewQuery = {}): string {
   const params = new URLSearchParams();
   if (query.startDate) {
     params.set("startDate", query.startDate);
@@ -16,8 +16,17 @@ export function buildSalesOverviewEndpoint(query: SalesOverviewQuery = {}): stri
   if (query.productLine) {
     params.set("productLine", query.productLine);
   }
-  const queryString = params.toString();
+  return params.toString();
+}
+
+export function buildSalesOverviewEndpoint(query: SalesOverviewQuery = {}): string {
+  const queryString = buildFilterParams(query);
   return queryString ? `/sales/kpi?${queryString}` : "/sales/kpi";
+}
+
+export function buildSalesExportEndpoint(query: SalesOverviewQuery = {}): string {
+  const queryString = buildFilterParams(query);
+  return queryString ? `/sales/export?${queryString}` : "/sales/export";
 }
 
 export function fetchSalesOverview(
