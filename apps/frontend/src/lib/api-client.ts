@@ -1,6 +1,6 @@
 import { ApiResponse } from "../types/api";
 
-const getBaseUrl = (): string => {
+export const getBaseUrl = (): string => {
   if (typeof window !== "undefined") {
     return process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
   }
@@ -11,32 +11,67 @@ const getBaseUrl = (): string => {
   );
 };
 
+export const API_BASE_URL = getBaseUrl();
+
+const buildUrl = (endpoint: string): string => {
+  const baseUrl = getBaseUrl();
+  return `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+};
+
+export const AUTH_TOKEN_STORAGE_KEY = "axon_auth_token";
+
 export async function apiClient<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
-  const baseUrl = getBaseUrl();
-  const url = `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const headers = new Headers(options.headers);
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
 
-  const headers: HeadersInit = {
-    "Content-Type": "application/json",
-    ...options.headers,
-  };
+  if (typeof window !== "undefined" && !headers.has("Authorization")) {
+    const token = window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(buildUrl(endpoint), {
+      credentials: "include",
       ...options,
       headers,
     });
+    const payload = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
-    const data = await response.json();
-    return data as ApiResponse<T>;
+    if (!response.ok) {
+      return {
+        success: false,
+        error: payload?.error ?? {
+          code: `HTTP_${response.status}`,
+          message: response.statusText || "Request failed",
+        },
+      };
+    }
+
+    if (payload === null) {
+      return {
+        success: false,
+        error: {
+          code: "INVALID_RESPONSE",
+          message: "Response body is not valid JSON",
+        },
+      };
+    }
+
+    return payload;
   } catch (error) {
     return {
       success: false,
       error: {
         code: "NETWORK_ERROR",
-        message: error instanceof Error ? error.message : "Failed to communicate with API",
+        message:
+          error instanceof Error ? error.message : "Failed to communicate with API",
       },
     };
   }
