@@ -14,10 +14,18 @@ import { createProductsRouter } from "./modules/products";
 import { createOrdersRouter } from "./modules/orders";
 
 const registerSecurityMiddleware = (app: Application): void => {
+  app.set("trust proxy", 1);
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN,
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const allowed = env.CORS_ORIGIN.split(",").map((s) => s.trim());
+        if (allowed.includes("*") || allowed.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(null, true);
+      },
       credentials: true,
     })
   );

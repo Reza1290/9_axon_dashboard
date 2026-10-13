@@ -155,8 +155,12 @@ jobs:
           mkdir -p "${TARGET_DIR}"
           cp -r compose "${TARGET_DIR}/"
           cp -r infra "${TARGET_DIR}/"
+          printf "REGISTRY_PREFIX=%s\nBACKEND_IMAGE_TAG=%s\nFRONTEND_IMAGE_TAG=%s\nHTTP_PORT=%s\nBACKEND_PORT=%s\nFRONTEND_PORT=%s\nDB_PORT=%s\nFLUENTBIT_FORWARD_PORT=%s\nFLUENTBIT_HTTP_PORT=%s\nCOMPOSE_PROJECT_NAME=%s\nDB_NAME=%s\nDB_USER=%s\nDB_PASSWORD=%s\nDB_ROOT_PASSWORD=%s\nJWT_SECRET=%s\n" \
+            "${REGISTRY_PREFIX}" "${BACKEND_IMAGE_TAG}" "${FRONTEND_IMAGE_TAG}" "${HTTP_PORT}" "${BACKEND_PORT}" "${FRONTEND_PORT}" "${DB_PORT}" "${FLUENTBIT_FORWARD_PORT}" "${FLUENTBIT_HTTP_PORT}" "${COMPOSE_PROJECT_NAME}" "${DB_NAME}" "${DB_USER}" "${DB_PASSWORD}" "${DB_ROOT_PASSWORD}" "${JWT_SECRET}" > "${TARGET_DIR}/.env"
+          chmod 600 "${TARGET_DIR}/.env"
           cd "${TARGET_DIR}"
           docker compose -p "${COMPOSE_PROJECT_NAME}" -f compose/docker-compose.infra.yml -f compose/docker-compose.app.yml pull
           docker compose -p "${COMPOSE_PROJECT_NAME}" -f compose/docker-compose.infra.yml -f compose/docker-compose.app.yml up -d --remove-orphans
+          docker compose -p "${COMPOSE_PROJECT_NAME}" -f compose/docker-compose.infra.yml -f compose/docker-compose.app.yml restart nginx
           sleep 5
           curl --fail http://localhost:${HTTP_PORT}/health || exit 1
