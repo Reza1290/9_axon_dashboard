@@ -1,3 +1,11 @@
 export { createAuthRouter } from "./infrastructure/auth.routes";
-export type { UserEntity, UserRole } from "./domain/user.entity";
-export type { AuthResponseDTO } from "./application/auth.dto";
+export { LoginUseCase } from "./application/login.use-case";
+export { GetCurrentUserUseCase } from "./application/get-current-user.use-case";
+export { BcryptPasswordHasher } from "./infrastructure/bcrypt-password-hasher";
+export { JwtTokenService } from "./infrastructure/jwt-token-service";
+export { MysqlAuthRepository } from "./infrastructure/mysql-auth.repository";
+export type { UserEntity, UserRole, UserProfile } from "./domain/user.entity";
+export type { LoginRequestDTO, AuthResponseDTO, UserSummaryDTO } from "./application/auth.dto";
+export type { TokenPayload, ITokenService } from "./domain/token-service.interface";
+export type { IPasswordHasher } from "./domain/password-hasher.interface";
+export type { IAuthRepository } from "./domain/auth.repository";
