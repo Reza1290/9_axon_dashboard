@@ -1,6 +1,6 @@
 import { SalesTrendPoint } from "../domain/sales.repository";
 
-const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX = /^[ \t\r\n]*[=+\-@|%\t\r]/;
 const NEEDS_QUOTING = /[",\r\n]/;
 
 export function escapeCsvCell(value: string | number | null | undefined): string {

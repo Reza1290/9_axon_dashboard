@@ -17,6 +17,9 @@ describe("escapeCsvCell", () => {
     expect(escapeCsvCell("+1")).toBe("'+1");
     expect(escapeCsvCell("-1")).toBe("'-1");
     expect(escapeCsvCell("@cmd")).toBe("'@cmd");
+    expect(escapeCsvCell("|cmd")).toBe("'|cmd");
+    expect(escapeCsvCell("%total")).toBe("'%total");
+    expect(escapeCsvCell("  =SUM(A1:A2)")).toBe("'  =SUM(A1:A2)");
     expect(escapeCsvCell("\t=cmd")).toBe("'\t=cmd");
     expect(escapeCsvCell("\r=cmd")).toBe("\"'\r=cmd\"");
   });

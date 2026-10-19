@@ -39,7 +39,7 @@ export function SalesAnalytics() {
     setIsExporting(true);
     setExportError(null);
 
-    const result = await downloadSalesTrendCsv();
+    const result = await downloadSalesTrendCsv(data?.filter);
     if (!result.ok) {
       setExportError(result.error ?? "Failed to export CSV");
     }
