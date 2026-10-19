@@ -6,7 +6,6 @@ import { Card } from "../../../components/ui/card";
 import { Spinner } from "../../../components/ui/spinner";
 import { KpiGrid } from "../../sales/components/kpi-grid";
 import { useSalesOverview } from "../../sales/use-sales-overview";
-import { ArchitectureStatusCard } from "./architecture-status-card";
 
 export function OverviewDashboard() {
   const { data, error, isLoading } = useSalesOverview();
@@ -30,10 +29,7 @@ export function OverviewDashboard() {
       ) : error ? (
         <Alert variant="error">{error}</Alert>
       ) : data ? (
-        <>
-          <KpiGrid metrics={data.metrics} />
-          <ArchitectureStatusCard />
-        </>
+        <KpiGrid metrics={data.metrics} />
       ) : null}
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Bell, LogOut, ShieldCheck, User } from "lucide-react";
+import { Bell, LogOut, User } from "lucide-react";
 import { AUTH_TOKEN_STORAGE_KEY } from "../../lib/api-client";
 
 export function Header() {
@@ -16,12 +16,7 @@ export function Header() {
 
   return (
     <header className="h-16 border-b border-slate-200 bg-white px-6 flex items-center justify-between sticky top-0 z-10">
-      <div className="flex items-center gap-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200 flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
-          DevSecOps Enforced
-        </span>
-      </div>
+      <div className="flex items-center gap-3" />
 
       <div className="flex items-center gap-4">
         <button

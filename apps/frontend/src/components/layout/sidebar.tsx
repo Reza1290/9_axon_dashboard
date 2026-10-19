@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LucideIcon, Package, ShieldAlert, TrendingUp, Users } from "lucide-react";
+import { LayoutDashboard, LucideIcon, Package, TrendingUp, Users } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 interface NavItem {
@@ -59,18 +59,6 @@ export function Sidebar() {
             );
           })}
         </nav>
-      </div>
-
-      <div className="border-t border-slate-800 p-4">
-        <div className="flex items-start gap-2.5 rounded-lg bg-slate-800/80 p-3 text-xs text-slate-400">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-          <div>
-            <p className="font-medium text-slate-200">Security Baseline</p>
-            <p className="mt-0.5 text-[11px] text-slate-400">
-              Axon DB Tier 3 Encrypted
-            </p>
-          </div>
-        </div>
       </div>
     </aside>
   );
