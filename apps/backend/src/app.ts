@@ -12,6 +12,7 @@ import { createSalesRouter } from "./modules/sales";
 import { createCustomersRouter } from "./modules/customers";
 import { createProductsRouter } from "./modules/products";
 import { createOrdersRouter } from "./modules/orders";
+import { createAnalyticsRouter } from "./modules/analytics";
 
 const registerSecurityMiddleware = (app: Application): void => {
   app.set("trust proxy", 1);
@@ -62,6 +63,7 @@ const registerApiRoutes = (app: Application): void => {
   apiV1Router.use("/customers", createCustomersRouter());
   apiV1Router.use("/products", createProductsRouter());
   apiV1Router.use("/orders", createOrdersRouter());
+  apiV1Router.use("/analytics", createAnalyticsRouter());
 
   app.use("/api/v1", apiV1Router);
 };
