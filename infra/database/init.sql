@@ -7960,7 +7960,46 @@ INSERT INTO `users` (`id`, `email`, `password_hash`, `role`, `employee_number`, 
 ('usr-staff-01', 'staff.sales1@axon.internal', '$2b$10$ccfqG.sffFTC9bzhw1MIUunBkXv77/wXqDY2aXG5VFjTEquYoNbW2', 'STAFF', 1165, '1'),
 ('usr-staff-02', 'staff.sales2@axon.internal', '$2b$10$ccfqG.sffFTC9bzhw1MIUunBkXv77/wXqDY2aXG5VFjTEquYoNbW2', 'STAFF', 1611, '6');
 
+-- Application Schema: Staging Database Support
+CREATE DATABASE IF NOT EXISTS `axon_dashboard_staging_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE `axon_dashboard_staging_db`;
+
+DROP TABLE IF EXISTS `users`;
+
+CREATE TABLE `users` (
+  `id` varchar(36) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `role` enum('ADMINISTRATOR','EXECUTIVE','MANAGER','STAFF') NOT NULL,
+  `employee_number` int DEFAULT NULL,
+  `office_code` varchar(10) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_users_email` (`email`),
+  KEY `idx_users_role` (`role`),
+  KEY `idx_users_employee_number` (`employee_number`),
+  KEY `idx_users_office_code` (`office_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `users` (`id`, `email`, `password_hash`, `role`, `employee_number`, `office_code`) VALUES
+('usr-admin-01', 'admin@axon.internal', '$2b$10$wqvlMNLtnJaBBmjVyuVn3OOk90SomT0qWYpuGy.pgUosHvLGi5DG.', 'ADMINISTRATOR', NULL, NULL),
+('usr-exec-01', 'executive@axon.internal', '$2b$10$iS7lBof7nmzqcG0X6QfZmeamuWIks3JszWyS5VXjU0bCJrCKG78/G', 'EXECUTIVE', 1002, NULL),
+('usr-mgr-apac', 'manager.apac@axon.internal', '$2b$10$aFtbdCk6R9kdixlQGQsOReQlachaCSefKOTBOeDOrK3MuFkTH1WGO', 'MANAGER', 1088, '6'),
+('usr-mgr-na', 'manager.na@axon.internal', '$2b$10$aFtbdCk6R9kdixlQGQsOReQlachaCSefKOTBOeDOrK3MuFkTH1WGO', 'MANAGER', 1143, '1'),
+('usr-staff-01', 'staff.sales1@axon.internal', '$2b$10$ccfqG.sffFTC9bzhw1MIUunBkXv77/wXqDY2aXG5VFjTEquYoNbW2', 'STAFF', 1165, '1'),
+('usr-staff-02', 'staff.sales2@axon.internal', '$2b$10$ccfqG.sffFTC9bzhw1MIUunBkXv77/wXqDY2aXG5VFjTEquYoNbW2', 'STAFF', 1611, '6');
+
 -- Permissions Enforcement
+CREATE USER IF NOT EXISTS 'axon_user'@'%' IDENTIFIED BY 'axon_secret_password';
+CREATE USER IF NOT EXISTS 'axon_staging_user'@'%' IDENTIFIED BY 'axon_secret_password';
+
 GRANT ALL PRIVILEGES ON `axon_dashboard_db`.* TO 'axon_user'@'%';
 GRANT SELECT ON `classicmodels`.* TO 'axon_user'@'%';
+
+GRANT ALL PRIVILEGES ON `axon_dashboard_staging_db`.* TO 'axon_staging_user'@'%';
+GRANT ALL PRIVILEGES ON `axon_dashboard_db`.* TO 'axon_staging_user'@'%';
+GRANT SELECT ON `classicmodels`.* TO 'axon_staging_user'@'%';
+
 FLUSH PRIVILEGES;
