@@ -27,6 +27,7 @@ const registerSecurityMiddleware = (app: Application): void => {
         return callback(null, true);
       },
       credentials: true,
+      exposedHeaders: ["Content-Disposition"],
     })
   );
   app.use(cookieParser());

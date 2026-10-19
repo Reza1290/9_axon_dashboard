@@ -24,6 +24,11 @@ export function buildSalesOverviewEndpoint(query: SalesOverviewQuery = {}): stri
   return queryString ? `/sales/kpi?${queryString}` : "/sales/kpi";
 }
 
+export function buildSalesExportEndpoint(query: SalesOverviewQuery = {}): string {
+  const queryString = buildFilterParams(query);
+  return queryString ? `/sales/export?${queryString}` : "/sales/export";
+}
+
 export function buildSalesTrendEndpoint(query: SalesOverviewQuery = {}): string {
   const queryString = buildFilterParams(query);
   return queryString ? `/sales/trend?${queryString}` : "/sales/trend";

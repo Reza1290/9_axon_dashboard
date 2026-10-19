@@ -9,7 +9,9 @@ export {
   fetchSalesTrend,
   buildSalesOverviewEndpoint,
   buildSalesTrendEndpoint,
+  buildSalesExportEndpoint,
 } from "./api";
+export { downloadSalesTrendCsv, parseFilename, buildExportFilename } from "./export-csv";
 export {
   buildKpiItems,
   toTrendSeries,
