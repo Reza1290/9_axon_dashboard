@@ -1,7 +1,19 @@
+"use client";
+
 import React from "react";
-import { Bell, ShieldCheck, User } from "lucide-react";
+import { Bell, LogOut, ShieldCheck, User } from "lucide-react";
+import { AUTH_TOKEN_STORAGE_KEY } from "../../lib/api-client";
 
 export function Header() {
+  const handleLogout = () => {
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      document.cookie = "axon_token=; path=/; max-age=0";
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/login";
+    }
+  };
+
   return (
     <header className="h-16 border-b border-slate-200 bg-white px-6 flex items-center justify-between sticky top-0 z-10">
       <div className="flex items-center gap-3">
@@ -27,6 +39,15 @@ export function Header() {
             <p className="font-semibold text-slate-800">Sales Executive</p>
             <p className="text-slate-500">admin@axon.local</p>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Sign out"
+            aria-label="Sign out"
+            className="ml-2 p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </header>

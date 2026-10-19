@@ -1,7 +1,6 @@
 "use client";
 
 import React, { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
@@ -12,7 +11,6 @@ import { AUTH_TOKEN_STORAGE_KEY } from "../../../lib/api-client";
 export { AUTH_TOKEN_STORAGE_KEY };
 
 export function LoginForm() {
-  const router = useRouter();
   const { submit, isLoading, error } = useLogin();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
@@ -22,7 +20,9 @@ export function LoginForm() {
     const result = await submit({ email, password });
     if (result) {
       window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, result.token);
-      router.push("/");
+      document.cookie = `axon_token=${result.token}; path=/; max-age=86400; SameSite=Lax`;
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/";
     }
   };
 
