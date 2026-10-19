@@ -1,0 +1,186 @@
+"Issue Type","Summary","Description","Reporter","Project Key"
+"Story","BI-BE-01: API Deteksi Dead Stock & Nilai Modal Tertahan","Acceptance Criteria:
+1. Menyediakan endpoint GET /api/v1/analytics/products/dead-stock dengan proteksi RBAC (ADMINISTRATOR, EXECUTIVE, MANAGER).
+2. Mengembalikan daftar produk yang tidak pernah dipesan pelanggan (LEFT JOIN orderdetails WHERE orderNumber IS NULL).
+3. Mengembalikan agregasi totalDeadStockItems dan totalTiedCapital (quantityInStock * buyPrice).
+4. Lolos uji unit test Clean Architecture dan validasi query parameter.
+
+API Contract:
+- Method: GET
+- Path: /api/v1/analytics/products/dead-stock
+- Query: ?productLine=... (optional)
+- Response JSON:
+{
+  ""success"": true,
+  ""data"": {
+    ""totalDeadStockItems"": 1,
+    ""totalTiedCapital"": 38787.72,
+    ""items"": [
+      {
+        ""productCode"": ""S18_3233"",
+        ""productName"": ""1985 Toyota Supra"",
+        ""productLine"": ""Classic Cars"",
+        ""quantityInStock"": 7733,
+        ""buyPrice"": 50.16,
+        ""tiedCapital"": 38787.72
+      }
+    ]
+  }
+}","fauzan","DK"
+"Story","BI-FE-01: Widget & Tabel Peringatan Dead Stock Inventory","Acceptance Criteria:
+1. Menampilkan kartu ringkasan total item mati dan total modal tertahan.
+2. Menampilkan tabel daftar produk dead stock lengkap dengan kode produk, nama, lini produk, stok gudang, dan modal tidur.
+3. Responsif hingga resolusi 768px dan terintegrasi dengan endpoint GET /api/v1/analytics/products/dead-stock.","fauzan","DK"
+"Story","BI-BE-02: API Kinerja Vendor & Agregasi Rantai Pasok","Acceptance Criteria:
+1. Menyediakan endpoint GET /api/v1/analytics/vendors dengan proteksi RBAC.
+2. Mengelompokkan data berdasarkan productVendor dari produk yang terjual di orderdetails.
+3. Menghitung totalProducts, totalQuantitySold, dan totalRevenue (sum(quantityOrdered * priceEach)).
+4. Mendukung parameter limit dan sortBy (revenue, quantity, products).
+
+API Contract:
+- Method: GET
+- Path: /api/v1/analytics/vendors
+- Query: ?limit=10&sortBy=revenue
+- Response JSON:
+{
+  ""success"": true,
+  ""data"": {
+    ""vendors"": [
+      {
+        ""vendorName"": ""Min Lin Diecast"",
+        ""totalProducts"": 13,
+        ""totalQuantitySold"": 12890,
+        ""totalRevenue"": 1150420.50
+      }
+    ]
+  }
+}","fauzan","DK"
+"Story","BI-FE-02: Kartu Metrik & Tabel Analitik Kontribusi Vendor","Acceptance Criteria:
+1. Menyediakan tampilan dashboard untuk memantau performa vendor/pemasok.
+2. Menyajikan tabel peringkat vendor dengan kolom Total Produk, Total Unit Terjual, dan Total Omzet.
+3. Mendukung pengurutan berdasarkan omzet atau kuantitas unit.","fauzan","DK"
+"Story","BI-BE-03: API Agregasi Pesanan On-Hold & Revenue at Risk","Acceptance Criteria:
+1. Menyediakan endpoint GET /api/v1/analytics/orders/on-hold.
+2. Mengidentifikasi pesanan berstatus 'On Hold' dan menghitung total nilai finansial tertahan (totalRevenueAtRisk).
+3. Mendukung filtering Row-Level Security (RLS) berdasarkan peran pengguna.
+
+API Contract:
+- Method: GET
+- Path: /api/v1/analytics/orders/on-hold
+- Response JSON:
+{
+  ""success"": true,
+  ""data"": {
+    ""blockedOrderCount"": 4,
+    ""totalRevenueAtRisk"": 168420.30,
+    ""orders"": [
+      {
+        ""orderNumber"": 10334,
+        ""orderDate"": ""2004-11-19"",
+        ""customerNumber"": 141,
+        ""customerName"": ""Euro+ Shopping Channel"",
+        ""totalProducts"": 6,
+        ""orderValue"": 45320.10,
+        ""comments"": ""Customer requested holding shipment until clearance of credit line.""
+      }
+    ]
+  }
+}","fauzan","DK"
+"Story","BI-FE-03: Panel Risiko Operasional & Daftar Pesanan On-Hold","Acceptance Criteria:
+1. Menampilkan kartu peringatan Revenue at Risk berwarna merah/oranye untuk perhatian manajemen.
+2. Menyajikan daftar pesanan tertunda dengan informasi pelanggan, nilai pesanan, dan catatan status kendala.
+3. Responsif dan memiliki status loading / empty state yang jelas.","fauzan","DK"
+"Story","BI-BE-04: API Analitik Durasi Pengiriman & SLA Keterlambatan","Acceptance Criteria:
+1. Menyediakan endpoint GET /api/v1/analytics/orders/fulfillment-sla.
+2. Menghitung rata-rata dan median durasi pengiriman pesanan (DATEDIFF(shippedDate, orderDate)).
+3. Mengembalikan daftar pesanan outlier dengan waktu pengiriman paling lama (slowest fulfillments).
+
+API Contract:
+- Method: GET
+- Path: /api/v1/analytics/orders/fulfillment-sla
+- Query: ?startDate=...&endDate=...
+- Response JSON:
+{
+  ""success"": true,
+  ""data"": {
+    ""averageFulfillmentDays"": 3.74,
+    ""medianFulfillmentDays"": 3.0,
+    ""slowestFulfillments"": [
+      {
+        ""orderNumber"": 10165,
+        ""customerName"": ""Dragon Souveniers, Ltd."",
+        ""orderDate"": ""2003-10-22"",
+        ""shippedDate"": ""2003-11-11"",
+        ""leadTimeDays"": 20,
+        ""status"": ""Shipped""
+      }
+    ]
+  }
+}","fauzan","DK"
+"Story","BI-FE-04: Grafik Durasi Pengiriman & Pemantauan Outlier SLA","Acceptance Criteria:
+1. Menampilkan kartu KPI Average Shipping Time (Hari).
+2. Menyediakan grafik distribusi waktu kirim dan tabel peringatan pesanan yang melewati ambang batas SLA pengiriman normal.","fauzan","DK"
+"Story","BI-BE-05: API Distribusi Akun & Omzet per Sales Representative","Acceptance Criteria:
+1. Menyediakan endpoint GET /api/v1/analytics/sales-reps/performance dengan proteksi RBAC.
+2. Menghitung jumlah akun pelanggan aktif (totalAssignedCustomers), jumlah pesanan (totalOrdersGenerated), dan omzet (totalRevenueGenerated) per sales rep.
+3. Membatasi akses Manager hanya ke staf bawahannya atau kantornya.
+
+API Contract:
+- Method: GET
+- Path: /api/v1/analytics/sales-reps/performance
+- Response JSON:
+{
+  ""success"": true,
+  ""data"": {
+    ""representatives"": [
+      {
+        ""employeeNumber"": 1370,
+        ""fullName"": ""Gerard Hernandez"",
+        ""officeCode"": ""4"",
+        ""city"": ""Paris"",
+        ""totalAssignedCustomers"": 11,
+        ""totalOrdersGenerated"": 42,
+        ""totalRevenueGenerated"": 1258230.15
+      }
+    ]
+  }
+}","fauzan","DK"
+"Story","BI-FE-05: Leaderboard Kinerja & Beban Akun Sales Representative","Acceptance Criteria:
+1. Menampilkan visualisasi leaderboard tenaga pemasar terbaik berdasarkan pendapatan yang dihasilkan.
+2. Menampilkan metrik perbandingan beban jumlah akun pelanggan per sales representative.
+3. Terintegrasi dengan endpoint GET /api/v1/analytics/sales-reps/performance.","fauzan","DK"
+"Story","BI-BE-06: API Agregasi Pangsa Pasar Global & Distribusi Geografis","Acceptance Criteria:
+1. Menyediakan endpoint GET /api/v1/analytics/geography/distribution.
+2. Mengelompokkan pelanggan dan transaksi berdasarkan negara (customers.country).
+3. Menghitung customerCount, orderCount, totalRevenue, dan revenueSharePercentage per negara.
+
+API Contract:
+- Method: GET
+- Path: /api/v1/analytics/geography/distribution
+- Response JSON:
+{
+  ""success"": true,
+  ""data"": {
+    ""totalCountries"": 27,
+    ""topMarkets"": [
+      {
+        ""country"": ""USA"",
+        ""customerCount"": 36,
+        ""orderCount"": 112,
+        ""totalRevenue"": 3410500.00,
+        ""revenueSharePercentage"": 35.5
+      },
+      {
+        ""country"": ""Germany"",
+        ""customerCount"": 13,
+        ""orderCount"": 40,
+        ""totalRevenue"": 1120400.00,
+        ""revenueSharePercentage"": 11.7
+      }
+    ]
+  }
+}","fauzan","DK"
+"Story","BI-FE-06: Visualisasi Distribusi Pangsa Pasar Global (Country Share)","Acceptance Criteria:
+1. Menampilkan diagram batang atau peta distribusi pangsa pasar per negara.
+2. Menyajikan persentase kontribusi omzet negara utama (USA, Jerman, Prancis, dll.) untuk analisis ekspansi pasar global.
+3. Responsif hingga ukuran layar 768px.","fauzan","DK"
