@@ -1,6 +1,6 @@
 import { apiClient } from "../../lib/api-client";
 import { ApiResponse } from "../../types/api";
-import { SalesOverview, SalesOverviewQuery } from "../../types/sales";
+import { SalesOverview, SalesOverviewQuery, SalesTrend } from "../../types/sales";
 
 function buildFilterParams(query: SalesOverviewQuery = {}): string {
   const params = new URLSearchParams();
@@ -29,8 +29,19 @@ export function buildSalesExportEndpoint(query: SalesOverviewQuery = {}): string
   return queryString ? `/sales/export?${queryString}` : "/sales/export";
 }
 
+export function buildSalesTrendEndpoint(query: SalesOverviewQuery = {}): string {
+  const queryString = buildFilterParams(query);
+  return queryString ? `/sales/trend?${queryString}` : "/sales/trend";
+}
+
 export function fetchSalesOverview(
   query: SalesOverviewQuery = {}
 ): Promise<ApiResponse<SalesOverview>> {
   return apiClient<SalesOverview>(buildSalesOverviewEndpoint(query));
+}
+
+export function fetchSalesTrend(
+  query: SalesOverviewQuery = {}
+): Promise<ApiResponse<SalesTrend>> {
+  return apiClient<SalesTrend>(buildSalesTrendEndpoint(query));
 }
