@@ -134,7 +134,7 @@ export function TrendChart({
         {points.map((point, index) => (
           <g key={`${point.period}-${index}`}>
             <DataPoint point={point} metric={metric} />
-            {index % labelStep === 0 || index === points.length - 1 ? (
+            {index % labelStep === 0 ? (
               <text
                 x={point.x}
                 y={baseline + 18}
