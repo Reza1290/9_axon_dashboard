@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cn, formatCurrency, formatNumber } from "./utils";
+import { cn, formatCurrency, formatDate, formatNumber } from "./utils";
 
 describe("utils", () => {
   describe("cn", () => {
@@ -38,6 +38,16 @@ describe("utils", () => {
 
     it("should add thousands separators", () => {
       expect(formatNumber(1234567)).toBe("1,234,567");
+    });
+  });
+
+  describe("formatDate", () => {
+    it("should format ISO date strings to a readable format", () => {
+      expect(formatDate("2003-10-22")).toBe("Oct 22, 2003");
+    });
+
+    it("should return the raw value when parsing fails", () => {
+      expect(formatDate("not-a-date")).toBe("not-a-date");
     });
   });
 });
