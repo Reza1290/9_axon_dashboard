@@ -106,7 +106,7 @@ export function OnHoldRiskPanel() {
                 {data.orders.map((order) => (
                   <TableRow key={order.orderNumber}>
                     <TableCell className="font-medium text-slate-900">
-                      {formatNumber(order.orderNumber)}
+                      {order.orderNumber}
                     </TableCell>
                     <TableCell className="font-medium text-slate-900">
                       {order.customerName}

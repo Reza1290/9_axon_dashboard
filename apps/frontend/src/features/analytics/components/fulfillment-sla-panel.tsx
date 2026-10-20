@@ -26,6 +26,10 @@ import {
 } from "../mappers";
 import { useFulfillmentSla } from "../use-fulfillment-sla";
 
+function formatShipmentCount(count: number): string {
+  return `${count} shipment${count === 1 ? "" : "s"}`;
+}
+
 function DistributionBar({ bucket, maxCount }: { bucket: { label: string; count: number }; maxCount: number }) {
   const heightPercentage = maxCount > 0 ? (bucket.count / maxCount) * 100 : 0;
 
@@ -39,7 +43,7 @@ function DistributionBar({ bucket, maxCount }: { bucket: { label: string; count:
           className="w-full rounded-lg bg-sky-500 transition-all"
           style={{ height: `${Math.max(heightPercentage, bucket.count > 0 ? 6 : 0)}%` }}
           role="img"
-          aria-label={`${bucket.label}: ${bucket.count} shipments`}
+          aria-label={`${bucket.label}: ${formatShipmentCount(bucket.count)}`}
         />
       </div>
       <span className="text-center text-[11px] font-medium text-slate-500">
@@ -163,7 +167,7 @@ export function FulfillmentSlaPanel() {
                   {data.slowestFulfillments.map((fulfillment) => (
                     <TableRow key={fulfillment.orderNumber}>
                       <TableCell className="font-medium text-slate-900">
-                        {formatNumber(fulfillment.orderNumber)}
+                        {fulfillment.orderNumber}
                       </TableCell>
                       <TableCell className="font-medium text-slate-900">
                         {fulfillment.customerName}

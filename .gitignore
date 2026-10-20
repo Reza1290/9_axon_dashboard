@@ -40,6 +40,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Manual QA Artifacts
+qa/
+.playwright-mcp/
+
 # OS & Editor
 .DS_Store
 Thumbs.db
