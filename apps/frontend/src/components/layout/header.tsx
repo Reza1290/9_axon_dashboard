@@ -1,17 +1,28 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Bell, LogOut, User } from "lucide-react";
+import { logout } from "../../features/auth/api";
 import { AUTH_TOKEN_STORAGE_KEY } from "../../lib/api-client";
 
 export function Header() {
-  const handleLogout = () => {
-    if (typeof window !== "undefined") {
-      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-      document.cookie = "axon_token=; path=/; max-age=0";
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.href = "/login";
+  const [isSigningOut, setIsSigningOut] = useState<boolean>(false);
+
+  const handleLogout = async (): Promise<void> => {
+    if (isSigningOut) {
+      return;
     }
+    setIsSigningOut(true);
+
+    try {
+      await logout();
+    } catch {
+      // Session cleanup is best effort; the local session is always discarded.
+    }
+
+    window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.href = "/login";
   };
 
   return (
@@ -37,9 +48,10 @@ export function Header() {
           <button
             type="button"
             onClick={handleLogout}
+            disabled={isSigningOut}
             title="Sign out"
             aria-label="Sign out"
-            className="ml-2 p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"
+            className="ml-2 p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition disabled:opacity-50 disabled:pointer-events-none"
           >
             <LogOut className="w-4 h-4" />
           </button>
