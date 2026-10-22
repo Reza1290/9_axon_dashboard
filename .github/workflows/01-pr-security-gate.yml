@@ -122,12 +122,37 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Audit Backend Dependencies
+      - name: Audit Dependencies
+        shell: bash
         run: |
-          cd apps/backend
-          npm audit --omit=dev --audit-level=high
+          audit_with_retry() {
+            local path="$1"
+            local attempt=1
+            local max_attempts=3
+            local output
+            local status
 
-      - name: Audit Frontend Dependencies
-        run: |
-          cd apps/frontend
-          npm audit --omit=dev --audit-level=high
+            while true; do
+              set +e
+              output=$(cd "$path" && npm audit --omit=dev --audit-level=high 2>&1)
+              status=$?
+              set -e
+              echo "$output"
+
+              if [ "$status" -eq 0 ]; then
+                return 0
+              fi
+
+              if [ "$attempt" -lt "$max_attempts" ] && echo "$output" | grep -Eiq "service unavailable|registry error|econnreset|etimedout|eai_again|http 503"; then
+                attempt=$((attempt + 1))
+                echo "Transient registry failure, retrying ($attempt/$max_attempts)..."
+                sleep $((attempt * 5))
+                continue
+              fi
+
+              return "$status"
+            done
+          }
+
+          audit_with_retry apps/backend
+          audit_with_retry apps/frontend
