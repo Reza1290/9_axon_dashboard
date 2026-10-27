@@ -1,6 +1,5 @@
-import React from "react";
-import { OrdersOverview } from "../../../features/orders";
+import { redirect } from "next/navigation";
 
 export default function OrdersPage() {
-  return <OrdersOverview />;
+  redirect("/canvas");
 }

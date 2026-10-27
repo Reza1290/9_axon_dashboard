@@ -11,7 +11,7 @@ const QA_PAGES: QAPage[] = [
   { path: "/", heading: "Executive Overview" },
   { path: "/sales", heading: "Sales Analytics" },
   { path: "/customers", heading: "Customers Directory" },
-  { path: "/orders", heading: "Orders and Inventory" },
+  { path: "/canvas", heading: "Interactive Analytics Canvas" },
   { path: "/dead-stock", heading: "Dead Stock Inventory" },
   { path: "/vendors", heading: "Vendor Contribution" },
   { path: "/on-hold", heading: "Order Risk Monitor" },

@@ -8,6 +8,7 @@ export function middleware(request: NextRequest) {
   const isAuthRoute = pathname.startsWith("/login");
   const isProtectedRoute =
     pathname === "/" ||
+    pathname.startsWith("/canvas") ||
     pathname.startsWith("/sales") ||
     pathname.startsWith("/customers") ||
     pathname.startsWith("/orders");
@@ -22,12 +23,18 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(homeUrl);
   }
 
+  if (pathname.startsWith("/orders")) {
+    const canvasUrl = new URL("/canvas", request.url);
+    return NextResponse.redirect(canvasUrl);
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
     "/",
+    "/canvas/:path*",
     "/sales/:path*",
     "/customers/:path*",
     "/orders/:path*",
