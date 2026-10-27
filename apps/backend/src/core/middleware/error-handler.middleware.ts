@@ -5,7 +5,7 @@ import { logger } from "../logger/logger";
 import { env } from "../config/env";
 
 const handleZodError = (err: ZodError, res: Response): void => {
-  const formattedErrors = err.errors.map((e) => ({
+  const formattedErrors = err.issues.map((e) => ({
     field: e.path.join("."),
     message: e.message,
   }));
