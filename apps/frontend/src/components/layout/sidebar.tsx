@@ -10,7 +10,6 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LucideIcon,
-  Package,
   PackageX,
   Timer,
   TrendingUp,
@@ -23,6 +22,7 @@ interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  badge?: string;
 }
 
 interface NavSection {
@@ -35,15 +35,14 @@ const NAV_SECTIONS: NavSection[] = [
     title: "Management",
     items: [
       { href: "/", label: "Overview", icon: LayoutDashboard },
+      { href: "/canvas", label: "BI Canvas", icon: LayoutGrid, badge: "Power BI" },
       { href: "/sales", label: "Sales Analytics", icon: TrendingUp },
       { href: "/customers", label: "Customers", icon: Users },
-      { href: "/orders", label: "Orders & Inventory", icon: Package },
     ],
   },
   {
     title: "Business Intelligence",
     items: [
-      { href: "/canvas", label: "BI Canvas", icon: LayoutGrid },
       { href: "/dead-stock", label: "Dead Stock", icon: PackageX },
       { href: "/vendors", label: "Vendor Performance", icon: Factory },
       { href: "/on-hold", label: "Order Risk", icon: TriangleAlert },
@@ -83,14 +82,28 @@ export function Sidebar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    "flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                     isActive
                       ? "bg-blue-600 text-white"
                       : "text-slate-300 hover:bg-slate-800 hover:text-white"
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <div className="flex items-center gap-3">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </div>
+                  {item.badge && (
+                    <span
+                      className={cn(
+                        "rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide",
+                        isActive
+                          ? "bg-blue-800 text-blue-100"
+                          : "bg-blue-500/20 text-blue-300"
+                      )}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}
