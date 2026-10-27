@@ -22,10 +22,10 @@ export const salesFilterQuerySchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid endDate format, expected YYYY-MM-DD")
     .optional(),
   officeCode: z.enum(ALLOWED_OFFICE_CODES, {
-    errorMap: () => ({ message: "Invalid officeCode filter" }),
+    message: "Invalid officeCode filter",
   }).optional(),
   productLine: z.enum(ALLOWED_PRODUCT_LINES, {
-    errorMap: () => ({ message: "Invalid productLine filter" }),
+    message: "Invalid productLine filter",
   }).optional(),
 });
 
