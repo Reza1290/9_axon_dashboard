@@ -116,6 +116,71 @@ describe("Analytics Endpoints & RBAC Test Suite", () => {
         ] as unknown as [unknown, unknown];
       }
 
+      if (sqlStr.includes("GROUP BY p.productCode, p.productName, p.productLine, p.buyPrice")) {
+        return [
+          [
+            {
+              productCode: "S10_1949",
+              productName: "1952 Alpine Renault 1300",
+              productLine: "Classic Cars",
+              quantitySold: 300,
+              totalRevenue: "45000.00",
+              buyPrice: "98.58",
+              totalCost: "29574.00",
+            },
+          ],
+          [],
+        ] as unknown as [unknown, unknown];
+      }
+
+      if (sqlStr.includes("COALESCE(SUM(od.quantityOrdered * p.buyPrice), 0) AS totalCost")) {
+        return [
+          [
+            {
+              totalRevenue: "150000.00",
+              totalOrders: 75,
+              totalQuantitySold: 2500,
+              totalCustomers: 30,
+              totalCost: "90000.00",
+            },
+          ],
+          [],
+        ] as unknown as [unknown, unknown];
+      }
+
+      if (sqlStr.includes("GROUP BY DATE_FORMAT(o.orderDate, '%Y-%m')")) {
+        return [
+          [
+            {
+              period: "2004-01",
+              revenue: "50000.00",
+              orderCount: 25,
+            },
+          ],
+          [],
+        ] as unknown as [unknown, unknown];
+      }
+
+      if (sqlStr.includes("GROUP BY p.productLine")) {
+        return [
+          [
+            {
+              productLine: "Classic Cars",
+              revenue: "60000.00",
+              quantitySold: 1200,
+            },
+          ],
+          [],
+        ] as unknown as [unknown, unknown];
+      }
+
+      if (sqlStr.includes("SELECT DISTINCT country FROM")) {
+        return [
+          [{ country: "France" }, { country: "USA" }],
+          [],
+        ] as unknown as [unknown, unknown];
+      }
+
       if (sqlStr.includes("c.country")) {
         return [
           [
@@ -142,6 +207,7 @@ describe("Analytics Endpoints & RBAC Test Suite", () => {
 
   describe("Authentication Gate (401)", () => {
     const endpoints = [
+      "/api/v1/analytics/canvas/overview",
       "/api/v1/analytics/products/dead-stock",
       "/api/v1/analytics/vendors",
       "/api/v1/analytics/orders/on-hold",
@@ -169,19 +235,20 @@ describe("Analytics Endpoints & RBAC Test Suite", () => {
     ];
 
     restrictedForStaff.forEach((ep) => {
-      it(`should return 403 Forbidden for STAFF accessing ${ep}`, async () => {
-        const staffToken = createToken("STAFF");
+      it(`should return 403 Forbidden for STAFF on ${ep}`, async () => {
+        const staffToken = createToken("STAFF", 1165);
         const res = await request(app)
           .get(ep)
           .set("Cookie", [`axon_token=${staffToken}`]);
 
         expect(res.status).toBe(403);
         expect(res.body.success).toBe(false);
+        expect(res.body.error.code).toBe("ForbiddenError");
       });
     });
 
-    it("should allow STAFF to access /api/v1/analytics/orders/on-hold with RLS", async () => {
-      const staffToken = createToken("STAFF");
+    it("should allow STAFF to access /api/v1/analytics/orders/on-hold with 200", async () => {
+      const staffToken = createToken("STAFF", 1165);
       const res = await request(app)
         .get("/api/v1/analytics/orders/on-hold")
         .set("Cookie", [`axon_token=${staffToken}`]);
@@ -190,10 +257,54 @@ describe("Analytics Endpoints & RBAC Test Suite", () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.blockedOrderCount).toBe(1);
     });
+
+    it("should allow STAFF to access /api/v1/analytics/canvas/overview with 200 and masked financial metrics", async () => {
+      const staffToken = createToken("STAFF", 1165);
+      const res = await request(app)
+        .get("/api/v1/analytics/canvas/overview")
+        .set("Cookie", [`axon_token=${staffToken}`]);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.kpi.totalRevenue).toBe(150000);
+      // STAFF masking (SEC-10 & FR-06)
+      expect(res.body.data.kpi.grossProfit).toBeNull();
+      expect(res.body.data.kpi.profitMargin).toBeNull();
+      expect(res.body.data.topProducts[0].buyPrice).toBeNull();
+      expect(res.body.data.topProducts[0].grossProfit).toBeNull();
+    });
   });
 
-  describe("Administrator & Executive Access (200 OK)", () => {
-    it("should return dead stock items for ADMINISTRATOR", async () => {
+  describe("Authorized Access & Query Scenarios (200)", () => {
+    it("should return canvas overview for ADMINISTRATOR with full financial metrics", async () => {
+      const adminToken = createToken("ADMINISTRATOR");
+      const res = await request(app)
+        .get("/api/v1/analytics/canvas/overview?productLine=Classic%20Cars&country=USA")
+        .set("Cookie", [`axon_token=${adminToken}`]);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.kpi.totalRevenue).toBe(150000);
+      expect(res.body.data.kpi.grossProfit).toBe(60000);
+      expect(res.body.data.kpi.profitMargin).toBe(40);
+      expect(res.body.data.topProducts[0].buyPrice).toBe(98.58);
+      expect(res.body.data.appliedFilters.productLine).toBe("Classic Cars");
+      expect(res.body.data.appliedFilters.country).toBe("USA");
+      expect(res.body.data.metadata.availableProductLines.length).toBeGreaterThan(0);
+    });
+
+    it("should reject invalid query parameters for canvas overview with 422", async () => {
+      const adminToken = createToken("ADMINISTRATOR");
+      const res = await request(app)
+        .get("/api/v1/analytics/canvas/overview?startDate=invalid-date")
+        .set("Cookie", [`axon_token=${adminToken}`]);
+
+      expect(res.status).toBe(422);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    });
+
+    it("should return dead stock items with productLine filter for ADMINISTRATOR", async () => {
       const adminToken = createToken("ADMINISTRATOR");
       const res = await request(app)
         .get("/api/v1/analytics/products/dead-stock?productLine=Classic%20Cars")

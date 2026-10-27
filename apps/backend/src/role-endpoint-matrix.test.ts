@@ -65,28 +65,23 @@ describe("Role x Endpoint Matrix Test Suite (DK-24)", () => {
               postalCode: "44000",
               country: "France",
               salesRepEmployeeNumber: 1370,
+              salesRepName: "Gerard Hernandez",
               creditLimit: 21000.0,
-              totalOrders: 3,
-              totalSpent: 24179.96,
             },
           ],
           [],
         ] as unknown as [unknown, unknown];
       }
 
-      if (sqlStr.includes("FROM classicmodels.products") && sqlStr.includes("COUNT(*)")) {
-        return [[{ total: 1 }], []] as unknown as [unknown, unknown];
-      }
-
       if (sqlStr.includes("FROM classicmodels.products")) {
         return [
           [
             {
-              productCode: "S10_1678",
-              productName: "1969 Harley Davidson",
-              productLine: "Motorcycles",
+              productCode: "S10_1949",
+              productName: "1952 Alpine Renault 1300",
+              productLine: "Classic Cars",
               productScale: "1:10",
-              productVendor: "Min Lin Diecast",
+              productVendor: "Classic Metal Creations",
               productDescription: "Detailed model",
               quantityInStock: 7933,
               buyPrice: 48.81,
@@ -99,13 +94,22 @@ describe("Role x Endpoint Matrix Test Suite (DK-24)", () => {
         ] as unknown as [unknown, unknown];
       }
 
+      if (sqlStr.includes("SELECT DISTINCT country FROM")) {
+        return [
+          [{ country: "France" }, { country: "USA" }],
+          [],
+        ] as unknown as [unknown, unknown];
+      }
+
       if (sqlStr.includes("totalRevenue")) {
         return [
           [
             {
               totalRevenue: 500000.0,
               totalOrders: 150,
+              totalQuantitySold: 3500,
               totalCustomers: 40,
+              totalCost: 300000.0,
             },
           ],
           [],
@@ -136,6 +140,7 @@ describe("Role x Endpoint Matrix Test Suite (DK-24)", () => {
       "/api/v1/sales/export",
       "/api/v1/customers",
       "/api/v1/products",
+      "/api/v1/analytics/canvas/overview",
     ];
 
     endpoints.forEach((endpoint) => {
@@ -158,6 +163,25 @@ describe("Role x Endpoint Matrix Test Suite (DK-24)", () => {
         expect(response.status).toBe(200);
         expect(response.body.success).toBe(true);
         expect(response.body.data.metrics.totalRevenue).toBeDefined();
+      });
+
+      it(`should allow ${role} to access /api/v1/analytics/canvas/overview with 200 and enforce role masking`, async () => {
+        const token = createToken(role);
+        const response = await request(app)
+          .get("/api/v1/analytics/canvas/overview")
+          .set("Cookie", [`axon_token=${token}`]);
+
+        expect(response.status).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(response.body.data.kpi.totalRevenue).toBe(500000);
+
+        if (role === "STAFF") {
+          expect(response.body.data.kpi.grossProfit).toBeNull();
+          expect(response.body.data.kpi.profitMargin).toBeNull();
+        } else {
+          expect(response.body.data.kpi.grossProfit).toBe(200000);
+          expect(response.body.data.kpi.profitMargin).toBe(40);
+        }
       });
 
       it(`should enforce role masking on /api/v1/customers for ${role}`, async () => {

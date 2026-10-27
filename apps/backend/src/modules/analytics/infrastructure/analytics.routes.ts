@@ -7,10 +7,12 @@ import { GetOnHoldOrdersUseCase } from "../application/get-on-hold-orders.use-ca
 import { GetFulfillmentSLAUseCase } from "../application/get-fulfillment-sla.use-case";
 import { GetSalesRepPerformanceUseCase } from "../application/get-sales-rep-performance.use-case";
 import { GetGeographicDistributionUseCase } from "../application/get-geographic-distribution.use-case";
+import { GetCanvasOverviewUseCase } from "../application/get-canvas-overview.use-case";
 import {
   deadStockQuerySchema,
   vendorQuerySchema,
   fulfillmentSlaQuerySchema,
+  canvasOverviewQuerySchema,
 } from "./analytics.schema";
 import { validate } from "../../../core/middleware/validate.middleware";
 import { authenticate } from "../../../core/middleware/auth.middleware";
@@ -27,6 +29,7 @@ export const createAnalyticsRouter = (): Router => {
   const getFulfillmentSLAUseCase = new GetFulfillmentSLAUseCase(repository);
   const getSalesRepPerformanceUseCase = new GetSalesRepPerformanceUseCase(repository);
   const getGeographicDistributionUseCase = new GetGeographicDistributionUseCase(repository);
+  const getCanvasOverviewUseCase = new GetCanvasOverviewUseCase(repository);
 
   const controller = new AnalyticsController(
     getDeadStockUseCase,
@@ -34,11 +37,19 @@ export const createAnalyticsRouter = (): Router => {
     getOnHoldOrdersUseCase,
     getFulfillmentSLAUseCase,
     getSalesRepPerformanceUseCase,
-    getGeographicDistributionUseCase
+    getGeographicDistributionUseCase,
+    getCanvasOverviewUseCase
   );
 
   router.use(authenticate);
   router.use(apiRateLimiter);
+
+  router.get(
+    "/canvas/overview",
+    requireRoles("ADMINISTRATOR", "EXECUTIVE", "MANAGER", "STAFF"),
+    validate({ query: canvasOverviewQuerySchema }),
+    controller.getCanvasOverview
+  );
 
   router.get(
     "/products/dead-stock",

@@ -73,3 +73,66 @@ export interface MarketDistribution {
   totalCountries: number;
   topMarkets: TopMarket[];
 }
+
+export interface CanvasOverviewFilter {
+  startDate?: string;
+  endDate?: string;
+  officeCode?: string;
+  productLine?: string;
+  country?: string;
+}
+
+export interface CanvasKPI {
+  totalRevenue: number;
+  totalOrders: number;
+  totalQuantitySold: number;
+  averageOrderValue: number;
+  totalCustomers: number;
+  grossProfit: number | null;
+  profitMargin: number | null;
+}
+
+export interface CanvasTrendPoint {
+  period: string;
+  revenue: number;
+  orderCount: number;
+}
+
+export interface CanvasProductLineBreakdown {
+  productLine: string;
+  revenue: number;
+  quantitySold: number;
+  revenueShare: number;
+}
+
+export interface CanvasMarketBreakdown {
+  country: string;
+  revenue: number;
+  orderCount: number;
+  customerCount: number;
+  revenueShare: number;
+}
+
+export interface CanvasTopProduct {
+  productCode: string;
+  productName: string;
+  productLine: string;
+  quantitySold: number;
+  totalRevenue: number;
+  buyPrice: number | null;
+  grossProfit: number | null;
+}
+
+export interface CanvasOverviewData {
+  kpi: CanvasKPI;
+  trend: CanvasTrendPoint[];
+  productLines: CanvasProductLineBreakdown[];
+  markets: CanvasMarketBreakdown[];
+  topProducts: CanvasTopProduct[];
+  appliedFilters: CanvasOverviewFilter;
+  metadata: {
+    availableProductLines: readonly string[];
+    availableCountries: string[];
+    role: string;
+  };
+}

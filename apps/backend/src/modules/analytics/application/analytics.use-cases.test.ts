@@ -6,7 +6,9 @@ import { GetOnHoldOrdersUseCase } from "./get-on-hold-orders.use-case";
 import { GetFulfillmentSLAUseCase } from "./get-fulfillment-sla.use-case";
 import { GetSalesRepPerformanceUseCase } from "./get-sales-rep-performance.use-case";
 import { GetGeographicDistributionUseCase } from "./get-geographic-distribution.use-case";
+import { GetCanvasOverviewUseCase } from "./get-canvas-overview.use-case";
 import { UserContext } from "../../sales/domain/sales.repository";
+import { CanvasOverviewData } from "../domain/analytics.types";
 
 describe("Analytics Use Cases Suite", () => {
   const mockRepo: IAnalyticsRepository = {
@@ -16,6 +18,7 @@ describe("Analytics Use Cases Suite", () => {
     getFulfillmentSLA: vi.fn(),
     getSalesRepPerformance: vi.fn(),
     getGeographicDistribution: vi.fn(),
+    getCanvasOverview: vi.fn(),
   };
 
   const adminUser: UserContext = {
@@ -101,5 +104,47 @@ describe("Analytics Use Cases Suite", () => {
 
     expect(mockRepo.getGeographicDistribution).toHaveBeenCalled();
     expect(result).toEqual(mockGeo);
+  });
+
+  it("GetCanvasOverviewUseCase should delegate to repository with user context and filter", async () => {
+    const mockCanvasData: CanvasOverviewData = {
+      kpi: {
+        totalRevenue: 100000,
+        totalOrders: 50,
+        totalQuantitySold: 1200,
+        averageOrderValue: 2000,
+        totalCustomers: 25,
+        grossProfit: 40000,
+        profitMargin: 40,
+      },
+      trend: [{ period: "2004-01", revenue: 50000, orderCount: 25 }],
+      productLines: [{ productLine: "Classic Cars", revenue: 60000, quantitySold: 700, revenueShare: 60 }],
+      markets: [{ country: "USA", revenue: 70000, orderCount: 35, customerCount: 15, revenueShare: 70 }],
+      topProducts: [
+        {
+          productCode: "S10_1949",
+          productName: "1952 Alpine Renault 1300",
+          productLine: "Classic Cars",
+          quantitySold: 200,
+          totalRevenue: 30000,
+          buyPrice: 98.58,
+          grossProfit: 10284,
+        },
+      ],
+      appliedFilters: { productLine: "Classic Cars" },
+      metadata: {
+        availableProductLines: ["Classic Cars"],
+        availableCountries: ["USA"],
+        role: "ADMINISTRATOR",
+      },
+    };
+
+    vi.mocked(mockRepo.getCanvasOverview).mockResolvedValue(mockCanvasData);
+
+    const useCase = new GetCanvasOverviewUseCase(mockRepo);
+    const result = await useCase.execute(adminUser, { productLine: "Classic Cars" });
+
+    expect(mockRepo.getCanvasOverview).toHaveBeenCalledWith(adminUser, { productLine: "Classic Cars" });
+    expect(result).toEqual(mockCanvasData);
   });
 });
