@@ -6,6 +6,7 @@ import {
   buildOnHoldOrdersEndpoint,
   buildSalesRepPerformanceEndpoint,
   buildVendorsEndpoint,
+  buildCanvasOverviewEndpoint,
 } from "./api";
 
 describe("buildDeadStockEndpoint", () => {
@@ -70,6 +71,26 @@ describe("buildMarketDistributionEndpoint", () => {
   it("returns the geography base path", () => {
     expect(buildMarketDistributionEndpoint()).toBe(
       "/analytics/geography/distribution"
+    );
+  });
+});
+
+describe("buildCanvasOverviewEndpoint", () => {
+  it("returns base path when no filters provided", () => {
+    expect(buildCanvasOverviewEndpoint()).toBe("/analytics/canvas/overview");
+  });
+
+  it("serializes multiple dimensional filter parameters", () => {
+    expect(
+      buildCanvasOverviewEndpoint({
+        startDate: "2004-01-01",
+        endDate: "2004-12-31",
+        officeCode: "1",
+        productLine: "Classic Cars",
+        country: "USA",
+      })
+    ).toBe(
+      "/analytics/canvas/overview?startDate=2004-01-01&endDate=2004-12-31&officeCode=1&productLine=Classic+Cars&country=USA"
     );
   });
 });

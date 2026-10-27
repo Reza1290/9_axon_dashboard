@@ -6,6 +6,8 @@ import {
   FulfillmentSLAMetric,
   SalesRepPerformance,
   MarketDistribution,
+  CanvasOverviewFilter,
+  CanvasOverviewData,
 } from "./analytics.types";
 
 export interface IAnalyticsRepository {
@@ -18,4 +20,5 @@ export interface IAnalyticsRepository {
   getFulfillmentSLA(startDate?: string, endDate?: string): Promise<FulfillmentSLAMetric>;
   getSalesRepPerformance(user: UserContext): Promise<SalesRepPerformance[]>;
   getGeographicDistribution(): Promise<MarketDistribution>;
+  getCanvasOverview(user: UserContext, filter: CanvasOverviewFilter): Promise<CanvasOverviewData>;
 }

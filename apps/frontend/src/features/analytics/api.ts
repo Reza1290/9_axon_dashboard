@@ -11,6 +11,8 @@ import {
   VendorPerformance,
   VendorQuery,
   VendorSortBy,
+  CanvasOverviewQuery,
+  CanvasOverviewData,
 } from "../../types/analytics";
 
 function appendParam(params: URLSearchParams, key: string, value: string): void {
@@ -76,6 +78,26 @@ export function buildMarketDistributionEndpoint(): string {
   return "/analytics/geography/distribution";
 }
 
+export function buildCanvasOverviewEndpoint(query: CanvasOverviewQuery = {}): string {
+  return `${"/analytics/canvas/overview"}${buildQueryString((params) => {
+    if (query.startDate) {
+      appendParam(params, "startDate", query.startDate);
+    }
+    if (query.endDate) {
+      appendParam(params, "endDate", query.endDate);
+    }
+    if (query.officeCode) {
+      appendParam(params, "officeCode", query.officeCode);
+    }
+    if (query.productLine) {
+      appendParam(params, "productLine", query.productLine);
+    }
+    if (query.country) {
+      appendParam(params, "country", query.country);
+    }
+  })}`;
+}
+
 export function fetchDeadStock(
   query: DeadStockQuery = {}
 ): Promise<ApiResponse<DeadStockSummary>> {
@@ -110,4 +132,10 @@ export function fetchMarketDistribution(): Promise<
   ApiResponse<MarketDistribution>
 > {
   return apiClient<MarketDistribution>(buildMarketDistributionEndpoint());
+}
+
+export function fetchCanvasOverview(
+  query: CanvasOverviewQuery = {}
+): Promise<ApiResponse<CanvasOverviewData>> {
+  return apiClient<CanvasOverviewData>(buildCanvasOverviewEndpoint(query));
 }

@@ -5,10 +5,12 @@ import { GetOnHoldOrdersUseCase } from "../application/get-on-hold-orders.use-ca
 import { GetFulfillmentSLAUseCase } from "../application/get-fulfillment-sla.use-case";
 import { GetSalesRepPerformanceUseCase } from "../application/get-sales-rep-performance.use-case";
 import { GetGeographicDistributionUseCase } from "../application/get-geographic-distribution.use-case";
+import { GetCanvasOverviewUseCase } from "../application/get-canvas-overview.use-case";
 import {
   DeadStockQueryInput,
   VendorQueryInput,
   FulfillmentSlaQueryInput,
+  CanvasOverviewQueryInput,
 } from "./analytics.schema";
 import { UnauthorizedError } from "../../../core/errors/app-error";
 
@@ -19,7 +21,8 @@ export class AnalyticsController {
     private readonly getOnHoldOrdersUseCase: GetOnHoldOrdersUseCase,
     private readonly getFulfillmentSLAUseCase: GetFulfillmentSLAUseCase,
     private readonly getSalesRepPerformanceUseCase: GetSalesRepPerformanceUseCase,
-    private readonly getGeographicDistributionUseCase: GetGeographicDistributionUseCase
+    private readonly getGeographicDistributionUseCase: GetGeographicDistributionUseCase,
+    private readonly getCanvasOverviewUseCase: GetCanvasOverviewUseCase
   ) {}
 
   public getDeadStock = async (
@@ -115,6 +118,23 @@ export class AnalyticsController {
         throw new UnauthorizedError("Authentication required");
       }
       const data = await this.getGeographicDistributionUseCase.execute();
+      res.status(200).json({ success: true, data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public getCanvasOverview = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError("Authentication required");
+      }
+      const query = req.query as unknown as CanvasOverviewQueryInput;
+      const data = await this.getCanvasOverviewUseCase.execute(req.user, query);
       res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);

@@ -5,6 +5,8 @@ import {
   FulfillmentSLAMetric,
   SalesRepPerformance,
   MarketDistribution,
+  CanvasOverviewFilter,
+  CanvasOverviewData,
 } from "../domain/analytics.types";
 
 export interface DeadStockQueryDTO {
@@ -21,6 +23,8 @@ export interface FulfillmentSlaQueryDTO {
   endDate?: string;
 }
 
+export type CanvasOverviewQueryDTO = CanvasOverviewFilter;
+
 export type DeadStockResponseDTO = DeadStockSummary;
 
 export interface VendorResponseDTO {
@@ -36,3 +40,5 @@ export interface SalesRepResponseDTO {
 }
 
 export type GeographicDistributionResponseDTO = MarketDistribution;
+
+export type CanvasOverviewResponseDTO = CanvasOverviewData;

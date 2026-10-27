@@ -3,6 +3,7 @@ import {
   deadStockQuerySchema,
   vendorQuerySchema,
   fulfillmentSlaQuerySchema,
+  canvasOverviewQuerySchema,
 } from "./analytics.schema";
 
 describe("Analytics Validation Schemas", () => {
@@ -60,6 +61,45 @@ describe("Analytics Validation Schemas", () => {
     it("should reject invalid date string", () => {
       const result = fulfillmentSlaQuerySchema.safeParse({
         startDate: "invalid-date",
+      });
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("canvasOverviewQuerySchema", () => {
+    it("should accept empty filter parameters", () => {
+      const result = canvasOverviewQuerySchema.safeParse({});
+      expect(result.success).toBe(true);
+    });
+
+    it("should accept valid combinations of filters", () => {
+      const result = canvasOverviewQuerySchema.safeParse({
+        startDate: "2004-01-01",
+        endDate: "2004-12-31",
+        officeCode: "1",
+        productLine: "Classic Cars",
+        country: "USA",
+      });
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject invalid productLine enum", () => {
+      const result = canvasOverviewQuerySchema.safeParse({
+        productLine: "Spaceships",
+      });
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject invalid officeCode", () => {
+      const result = canvasOverviewQuerySchema.safeParse({
+        officeCode: "99",
+      });
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject malicious country string with SQL injection characters", () => {
+      const result = canvasOverviewQuerySchema.safeParse({
+        country: "USA'; DROP TABLE customers; --",
       });
       expect(result.success).toBe(false);
     });
