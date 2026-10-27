@@ -110,13 +110,6 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
-
-      <div className="border-t border-slate-800 p-4">
-        <div className="rounded-lg bg-slate-800/60 p-3">
-          <p className="text-xs font-semibold text-slate-200">DevSecOps Ready</p>
-          <p className="text-[11px] text-slate-400">Strict RBAC & Audit Enforced</p>
-        </div>
-      </div>
     </aside>
   );
 }

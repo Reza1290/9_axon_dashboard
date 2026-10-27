@@ -284,39 +284,44 @@ export function InteractiveCanvas() {
               Monthly sales trajectory. Showing filtered time range.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex-1">
+          <CardContent className="flex-1 overflow-hidden">
             {trend.length === 0 ? (
               <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">
                 No trend data for current slicer selection.
               </div>
             ) : (
-              <div className="flex h-56 items-end gap-2 pt-6">
-                {trend.map((point) => {
-                  const heightPercent = Math.max(
-                    Math.round((point.revenue / maxTrendRevenue) * 100),
-                    4
-                  );
-                  return (
-                    <div
-                      key={point.period}
-                      className="group relative flex flex-1 flex-col items-center h-full justify-end"
-                    >
-                      {/* Tooltip on hover */}
-                      <div className="pointer-events-none absolute -top-12 z-20 hidden rounded bg-popover px-2 py-1 text-[11px] shadow-md border group-hover:block whitespace-nowrap">
-                        <div className="font-semibold">{point.period}</div>
-                        <div className="text-emerald-600">{formatCurrency(point.revenue)}</div>
-                        <div className="text-muted-foreground">{point.orderCount} orders</div>
-                      </div>
+              <div className="overflow-x-auto pb-4">
+                <div
+                  className="flex h-60 items-end gap-3 pt-8 min-w-full"
+                  style={{ minWidth: `${Math.max(trend.length * 48, 320)}px` }}
+                >
+                  {trend.map((point) => {
+                    const heightPercent = Math.max(
+                      Math.round((point.revenue / maxTrendRevenue) * 100),
+                      4
+                    );
+                    return (
                       <div
-                        style={{ height: `${heightPercent}%` }}
-                        className="w-full rounded-t bg-primary/80 transition-all group-hover:bg-primary"
-                      />
-                      <span className="mt-2 text-[10px] text-muted-foreground -rotate-45 truncate max-w-[3rem]">
-                        {point.period}
-                      </span>
-                    </div>
-                  );
-                })}
+                        key={point.period}
+                        className="group relative flex flex-1 flex-col items-center h-full justify-end min-w-[36px]"
+                      >
+                        {/* Tooltip on hover */}
+                        <div className="pointer-events-none absolute -top-12 z-20 hidden rounded bg-popover px-2 py-1 text-[11px] shadow-md border group-hover:block whitespace-nowrap">
+                          <div className="font-semibold">{point.period}</div>
+                          <div className="text-emerald-600">{formatCurrency(point.revenue)}</div>
+                          <div className="text-muted-foreground">{point.orderCount} orders</div>
+                        </div>
+                        <div
+                          style={{ height: `${heightPercent}%` }}
+                          className="w-full rounded-t bg-primary/80 transition-all group-hover:bg-primary"
+                        />
+                        <span className="mt-2 text-[10px] text-muted-foreground -rotate-45 truncate max-w-[3.5rem] whitespace-nowrap">
+                          {point.period}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </CardContent>
