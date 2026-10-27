@@ -97,7 +97,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: |
             apps/backend/package-lock.json
@@ -122,12 +122,42 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Audit Backend Dependencies
-        run: |
-          cd apps/backend
-          npm audit --omit=dev --audit-level=high
+      - name: Setup Node.js
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 24
 
-      - name: Audit Frontend Dependencies
+      - name: Audit Dependencies
+        shell: bash
         run: |
-          cd apps/frontend
-          npm audit --omit=dev --audit-level=high
+          audit_with_retry() {
+            local path="$1"
+            local attempt=1
+            local max_attempts=4
+            local output
+            local status
+
+            while true; do
+              set +e
+              output=$(cd "$path" && npm audit --omit=dev --audit-level=high 2>&1)
+              status=$?
+              set -e
+              echo "$output"
+
+              if [ "$status" -eq 0 ]; then
+                return 0
+              fi
+
+              if [ "$attempt" -lt "$max_attempts" ] && echo "$output" | grep -Eiq "service unavailable|registry error|econnreset|etimedout|eai_again|http 503"; then
+                attempt=$((attempt + 1))
+                echo "Transient registry failure, retrying ($attempt/$max_attempts)..."
+                sleep $((attempt * 10))
+                continue
+              fi
+
+              return "$status"
+            done
+          }
+
+          audit_with_retry apps/backend
+          audit_with_retry apps/frontend
