@@ -1,0 +1,9 @@
+services:
+  nginx:
+    ports:
+      - "${HTTP_PORT:-80}:8080"
+      - "${HTTPS_PORT:-443}:8443"
+    volumes:
+      - ../infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../infra/nginx/conf.d/axon-tls.conf.template:/etc/nginx/conf.d/axon.conf:ro
+      - ../infra/nginx/certs:/etc/nginx/certs:ro

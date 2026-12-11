@@ -17,6 +17,8 @@ out/
 .env.test.local
 .env.production.local
 !.env.example
+secrets/*.txt
+!secrets/*.txt.example
 
 # Security Scan & SBOM Output Artifacts
 reports/

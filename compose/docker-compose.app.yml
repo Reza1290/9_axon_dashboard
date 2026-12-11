@@ -31,6 +31,12 @@ services:
     tmpfs:
       - /tmp
     pids_limit: 256
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:${FLUENTBIT_FORWARD_PORT:-24224}"
+        fluentd-async: "true"
+        tag: "axon.backend"
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/health"]
       interval: 15s
@@ -63,6 +69,12 @@ services:
     tmpfs:
       - /tmp
     pids_limit: 256
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:${FLUENTBIT_FORWARD_PORT:-24224}"
+        fluentd-async: "true"
+        tag: "axon.frontend"
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000"]
       interval: 15s
