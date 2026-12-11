@@ -26,3 +26,14 @@ deny contains msg if {
   not svc.healthcheck
   msg := sprintf("service %s: healthcheck configuration is required", [name])
 }
+
+has_no_new_privileges(svc) if {
+  some opt in svc.security_opt
+  opt == "no-new-privileges:true"
+}
+
+deny contains msg if {
+  some name, svc in input.services
+  not has_no_new_privileges(svc)
+  msg := sprintf("service %s: security_opt no-new-privileges:true is required", [name])
+}
