@@ -24,6 +24,8 @@ services:
       - ../infra/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     networks:
       - axon-dev-network
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
       interval: 10s
@@ -60,6 +62,12 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/health"]
       interval: 15s
@@ -89,6 +97,12 @@ services:
       - axon-dev-network
     depends_on:
       - backend
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
       interval: 15s

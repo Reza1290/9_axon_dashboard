@@ -86,6 +86,7 @@ jobs:
           conftest test -p policy/compose.rego compose/docker-compose.infra.yml
           conftest test -p policy/compose.rego compose/docker-compose.app.yml
           conftest test -p policy/compose.rego compose/docker-compose.dev.yml
+          conftest test -p policy/compose.rego compose/docker-compose.monitoring.yml
 
   unit-tests:
     name: Automated Unit Testing (Vitest)
