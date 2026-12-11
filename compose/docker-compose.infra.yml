@@ -20,7 +20,7 @@ services:
       MYSQL_USER: ${DB_USER:-axon_user}
       MYSQL_PASSWORD: ${DB_PASSWORD:-axon_secret_password}
     ports:
-      - "${DB_PORT:-3306}:3306"
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ../infra/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
@@ -37,6 +37,12 @@ services:
       - SETGID
       - SETUID
       - DAC_OVERRIDE
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:${FLUENTBIT_FORWARD_PORT:-24224}"
+        fluentd-async: "true"
+        tag: "axon.mysql"
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
       interval: 10s
@@ -62,6 +68,12 @@ services:
     tmpfs:
       - /tmp
     pids_limit: 256
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:${FLUENTBIT_FORWARD_PORT:-24224}"
+        fluentd-async: "true"
+        tag: "axon.nginx"
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
       interval: 15s

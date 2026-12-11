@@ -1,0 +1,39 @@
+{
+  "realm": "axon",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "ADMINISTRATOR", "description": "Full platform administrator" },
+      { "name": "EXECUTIVE", "description": "Executive BI read-all access" },
+      { "name": "MANAGER", "description": "Regional office manager" },
+      { "name": "STAFF", "description": "Sales representative" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "axon-frontend",
+      "name": "Axon Sales Analytics SPA",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ]
+    },
+    {
+      "clientId": "axon-backend",
+      "name": "Axon Sales Analytics API",
+      "enabled": true,
+      "bearerOnly": true
+    }
+  ]
+}
