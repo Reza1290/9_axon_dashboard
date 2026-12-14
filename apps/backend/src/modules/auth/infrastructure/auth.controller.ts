@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { LoginUseCase } from "../application/login.use-case";
 import { GetCurrentUserUseCase } from "../application/get-current-user.use-case";
 import { LoginInput } from "./auth.schema";
+import { env } from "../../../core/config/env";
 import { UnauthorizedError } from "../../../core/errors/app-error";
 
 export class AuthController {
@@ -69,5 +70,17 @@ export class AuthController {
     } catch (error) {
       next(error);
     }
+  };
+
+  public getOidcConfig = (_req: Request, res: Response): void => {
+    const issuerUrl = env.OIDC_PUBLIC_ISSUER ?? env.OIDC_ISSUER ?? null;
+    res.status(200).json({
+      success: true,
+      data: {
+        enabled: Boolean(issuerUrl),
+        issuerUrl,
+        clientId: env.OIDC_CLIENT_ID,
+      },
+    });
   };
 }

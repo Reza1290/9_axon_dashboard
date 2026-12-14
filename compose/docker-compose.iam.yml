@@ -56,6 +56,8 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin_change_me}
       KC_HEALTH_ENABLED: "true"
       KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: "xforwarded"
+      KC_HOSTNAME_STRICT: "false"
     ports:
       - "127.0.0.1:${KEYCLOAK_PORT:-8085}:8080"
       - "127.0.0.1:${KEYCLOAK_MGMT_PORT:-9000}:9000"

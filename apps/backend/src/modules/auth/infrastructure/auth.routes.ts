@@ -24,6 +24,7 @@ export const createAuthRouter = (): Router => {
 
   router.post("/login", authRateLimiter, validate({ body: loginSchema }), controller.login);
   router.post("/logout", controller.logout);
+  router.get("/oidc-config", controller.getOidcConfig);
   router.get("/me", authenticate, controller.getMe);
 
   return router;

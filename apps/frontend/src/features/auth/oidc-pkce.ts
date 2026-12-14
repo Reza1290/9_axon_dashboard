@@ -40,3 +40,43 @@ export const buildOidcAuthorizeUrl = (params: OidcAuthorizeParams): string => {
   });
   return `${base}/protocol/openid-connect/auth?${query.toString()}`;
 };
+
+export interface OidcTokenExchangeParams {
+  issuerUrl: string;
+  clientId: string;
+  code: string;
+  redirectUri: string;
+  codeVerifier: string;
+}
+
+export interface OidcTokenResponse {
+  access_token: string;
+  id_token?: string;
+  expires_in?: number;
+  token_type?: string;
+}
+
+export const exchangeOidcCodeForToken = async (
+  params: OidcTokenExchangeParams
+): Promise<OidcTokenResponse> => {
+  const base = params.issuerUrl.replace(/\/$/, "");
+  const body = new URLSearchParams({
+    grant_type: "authorization_code",
+    client_id: params.clientId,
+    code: params.code,
+    redirect_uri: params.redirectUri,
+    code_verifier: params.codeVerifier,
+  });
+
+  const response = await fetch(`${base}/protocol/openid-connect/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to exchange OIDC authorization code");
+  }
+
+  return (await response.json()) as OidcTokenResponse;
+};

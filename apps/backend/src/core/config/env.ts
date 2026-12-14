@@ -31,8 +31,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16).default("axon_default_secret_key_minimum_16_chars"),
   JWT_EXPIRES_IN: z.string().default("1d"),
   OIDC_ISSUER: z.string().url().optional(),
+  OIDC_PUBLIC_ISSUER: z.string().url().optional(),
   OIDC_AUDIENCE: z.string().optional(),
   OIDC_JWKS_URI: z.string().url().optional(),
+  OIDC_CLIENT_ID: z.string().default("axon-frontend"),
 });
 
 export const parseEnvConfig = (sourceEnv: NodeJS.ProcessEnv = process.env) => {

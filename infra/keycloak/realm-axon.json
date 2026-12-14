@@ -23,10 +23,27 @@
         "pkce.code.challenge.method": "S256"
       },
       "redirectUris": [
-        "http://localhost:3000/*"
+        "http://localhost:3000/*",
+        "https://axonsalessembilan.my.id/*",
+        "https://staging.axonsalessembilan.my.id/*"
       ],
       "webOrigins": [
-        "http://localhost:3000"
+        "http://localhost:3000",
+        "https://axonsalessembilan.my.id",
+        "https://staging.axonsalessembilan.my.id"
+      ],
+      "protocolMappers": [
+        {
+          "name": "axon-backend-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "axon-backend",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
       ]
     },
     {
