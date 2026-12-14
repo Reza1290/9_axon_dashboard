@@ -59,4 +59,17 @@ describe("Environment and Docker Secrets Resolution", () => {
     expect(parsed.OIDC_AUDIENCE).toBe("axon-backend");
     expect(parsed.OIDC_JWKS_URI).toBe("https://keycloak.local/realms/axon/protocol/openid-connect/certs");
   });
+
+  it("treats empty string OIDC URLs as undefined", () => {
+    const parsed = parseEnvConfig({
+      NODE_ENV: "test",
+      OIDC_ISSUER: "",
+      OIDC_PUBLIC_ISSUER: "",
+      OIDC_JWKS_URI: "",
+    });
+
+    expect(parsed.OIDC_ISSUER).toBeUndefined();
+    expect(parsed.OIDC_PUBLIC_ISSUER).toBeUndefined();
+    expect(parsed.OIDC_JWKS_URI).toBeUndefined();
+  });
 });

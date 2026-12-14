@@ -17,6 +17,11 @@ export const resolveSecretEnv = (sourceEnv: NodeJS.ProcessEnv): NodeJS.ProcessEn
   return resolved;
 };
 
+const optionalUrl = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().url().optional()
+);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().default(5000),
@@ -30,10 +35,10 @@ const envSchema = z.object({
   DB_CONNECTION_LIMIT: z.coerce.number().default(10),
   JWT_SECRET: z.string().min(16).default("axon_default_secret_key_minimum_16_chars"),
   JWT_EXPIRES_IN: z.string().default("1d"),
-  OIDC_ISSUER: z.string().url().optional(),
-  OIDC_PUBLIC_ISSUER: z.string().url().optional(),
+  OIDC_ISSUER: optionalUrl,
+  OIDC_PUBLIC_ISSUER: optionalUrl,
   OIDC_AUDIENCE: z.string().optional(),
-  OIDC_JWKS_URI: z.string().url().optional(),
+  OIDC_JWKS_URI: optionalUrl,
   OIDC_CLIENT_ID: z.string().default("axon-frontend"),
 });
 
