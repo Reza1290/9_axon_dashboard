@@ -74,4 +74,35 @@ describe("AuthMiddleware", () => {
 
     expect(next).toHaveBeenCalledWith(expect.any(UnauthorizedError));
   });
+
+  it("should delegate JWT with header kid to OidcTokenService when configured", async () => {
+    const header = Buffer.from(JSON.stringify({ alg: "RS256", kid: "kc-key-1" })).toString("base64url");
+    const body = Buffer.from(JSON.stringify({ sub: "kc-1" })).toString("base64url");
+    const oidcJwt = `${header}.${body}.signature`;
+
+    const req = {
+      cookies: {},
+      headers: { authorization: `Bearer ${oidcJwt}` },
+    } as unknown as Request;
+    const res = {} as Response;
+    const next = vi.fn();
+
+    const localTokenService: ITokenService = {
+      signToken: vi.fn(),
+      verifyToken: vi.fn(),
+    };
+    const mockOidcService = {
+      verifyTokenAsync: vi.fn().mockResolvedValue(mockPayload),
+    };
+
+    const middleware = createAuthMiddleware(localTokenService, mockOidcService as never);
+    middleware(req, res, next);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(mockOidcService.verifyTokenAsync).toHaveBeenCalledWith(oidcJwt);
+    expect(localTokenService.verifyToken).not.toHaveBeenCalled();
+    expect(req.user).toEqual(mockPayload);
+    expect(next).toHaveBeenCalledWith();
+  });
 });

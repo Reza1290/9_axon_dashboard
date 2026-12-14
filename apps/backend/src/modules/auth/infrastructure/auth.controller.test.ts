@@ -117,4 +117,23 @@ describe("AuthController Cookie and Protocol Handling", () => {
     );
     expect(res.status).toHaveBeenCalledWith(200);
   });
+
+  it("returns OIDC config payload", () => {
+    const controller = new AuthController(mockLoginUseCase, mockGetCurrentUserUseCase);
+    const req = {} as Request;
+    const res = {
+      status: vi.fn().mockReturnThis(),
+      json: vi.fn(),
+    } as unknown as Response;
+
+    controller.getOidcConfig(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({
+      success: true,
+      data: expect.objectContaining({
+        clientId: expect.any(String),
+      }),
+    });
+  });
 });
