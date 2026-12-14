@@ -11,6 +11,47 @@
       { "name": "STAFF", "description": "Sales representative" }
     ]
   },
+  "users": [
+    {
+      "username": "admin@axon.internal",
+      "email": "admin@axon.internal",
+      "firstName": "Axon",
+      "lastName": "Administrator",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["ADMINISTRATOR"]
+    },
+    {
+      "username": "executive@axon.internal",
+      "email": "executive@axon.internal",
+      "firstName": "Axon",
+      "lastName": "Executive",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["EXECUTIVE"],
+      "attributes": { "employee_number": ["1002"] }
+    },
+    {
+      "username": "manager.na@axon.internal",
+      "email": "manager.na@axon.internal",
+      "firstName": "North America",
+      "lastName": "Manager",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["MANAGER"],
+      "attributes": { "employee_number": ["1143"], "office_code": ["1"] }
+    },
+    {
+      "username": "staff.sales1@axon.internal",
+      "email": "staff.sales1@axon.internal",
+      "firstName": "Sales Rep",
+      "lastName": "One",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["STAFF"],
+      "attributes": { "employee_number": ["1165"], "office_code": ["1"] }
+    }
+  ],
   "clients": [
     {
       "clientId": "axon-frontend",
@@ -42,6 +83,34 @@
             "included.client.audience": "axon-backend",
             "id.token.claim": "false",
             "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "axon-employee_number",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "employee_number",
+            "claim.name": "employee_number",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "axon-office_code",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "office_code",
+            "claim.name": "office_code",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
           }
         }
       ]
