@@ -8,6 +8,8 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME:-axon}_mysql_data
   fluentbit_data:
     name: ${COMPOSE_PROJECT_NAME:-axon}_fluentbit_data
+  logs_db_data:
+    name: ${COMPOSE_PROJECT_NAME:-axon}_logs_db_data
 
 services:
   mysql:
@@ -81,10 +83,44 @@ services:
       retries: 3
       start_period: 5s
 
+  logs-db:
+    image: postgres:17.2-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-axon}-logs-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${LOGS_DB_NAME:-axon_logs}
+      POSTGRES_USER: ${LOGS_DB_USER:-axon_logs}
+      POSTGRES_PASSWORD: ${LOGS_DB_PASSWORD:-axon_logs_change_me}
+    volumes:
+      - logs_db_data:/var/lib/postgresql/data
+      - ../infra/fluent-bit/init-logs.sql:/docker-entrypoint-initdb.d/01-init-logs.sql:ro
+    networks:
+      - axon-network
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - DAC_OVERRIDE
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LOGS_DB_USER:-axon_logs} -d ${LOGS_DB_NAME:-axon_logs}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
   fluent-bit:
     image: fluent/fluent-bit:3.0.7-debug
     container_name: ${COMPOSE_PROJECT_NAME:-axon}-fluent-bit
     restart: unless-stopped
+    environment:
+      LOGS_DB_NAME: ${LOGS_DB_NAME:-axon_logs}
+      LOGS_DB_USER: ${LOGS_DB_USER:-axon_logs}
+      LOGS_DB_PASSWORD: ${LOGS_DB_PASSWORD:-axon_logs_change_me}
     ports:
       - "${FLUENTBIT_FORWARD_PORT:-24224}:24224"
       - "${FLUENTBIT_HTTP_PORT:-8888}:8888"
@@ -94,6 +130,9 @@ services:
       - fluentbit_data:/var/log/fluent-bit
     networks:
       - axon-network
+    depends_on:
+      logs-db:
+        condition: service_healthy
     security_opt:
       - no-new-privileges:true
     cap_drop:

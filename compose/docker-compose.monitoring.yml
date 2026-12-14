@@ -98,6 +98,9 @@ services:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-axon_grafana_change_me}
       GF_USERS_ALLOW_SIGN_UP: "false"
+      LOGS_DB_NAME: ${LOGS_DB_NAME:-axon_logs}
+      LOGS_DB_USER: ${LOGS_DB_USER:-axon_logs}
+      LOGS_DB_PASSWORD: ${LOGS_DB_PASSWORD:-axon_logs_change_me}
     volumes:
       - grafana_data:/var/lib/grafana
       - ../infra/grafana/provisioning:/etc/grafana/provisioning:ro
