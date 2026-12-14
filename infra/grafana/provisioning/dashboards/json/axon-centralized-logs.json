@@ -1,0 +1,46 @@
+{
+  "id": null,
+  "uid": "axon-centralized-logs",
+  "title": "Axon Platform - Centralized Logs (Fluent Bit -> PostgreSQL)",
+  "tags": ["axon", "fluent-bit", "postgresql", "logs"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Log Volume by Service Tag",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "postgres-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroup(time, '1m') AS time, tag AS metric, COUNT(*) AS value FROM axon_logs WHERE $__timeFilter(time) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Recent Container Logs",
+      "gridPos": { "h": 15, "w": 24, "x": 0, "y": 7 },
+      "datasource": { "type": "postgres", "uid": "postgres-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT time, tag, data::text AS payload FROM axon_logs WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 200"
+        }
+      ]
+    }
+  ]
+}

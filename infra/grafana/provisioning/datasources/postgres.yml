@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: PostgreSQL Logs
+    uid: postgres-logs
+    type: postgres
+    access: proxy
+    url: logs-db:5432
+    user: ${LOGS_DB_USER}
+    secureJsonData:
+      password: ${LOGS_DB_PASSWORD}
+    jsonData:
+      database: ${LOGS_DB_NAME}
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: false
+    editable: false
